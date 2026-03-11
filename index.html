@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>FABER — 3D Fashion Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080808;--bg1:#0e0e0e;--bg2:#141414;--bg3:#1c1c1c;
+  --acc:#c8ff00;--acc2:#ff3c78;--gold:#d4a853;
+  --t0:#f0f0f0;--t1:#888;--t2:#444;
+  --bord:rgba(255,255,255,0.07);
+  --font-head:'Unbounded',sans-serif;
+  --font-body:'Space Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t0);font-family:var(--font-body)}
+
+/* ── SCREENS ── */
+.scr{display:none;position:fixed;inset:0;flex-direction:column;background:var(--bg)}
+.scr.on{display:flex}
+#s-home,#s-sel,#s-mp,#s-auth{overflow-y:auto}
+
+/* ── SHARED NAV ── */
+.topbar{position:sticky;top:0;z-index:80;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;background:rgba(8,8,8,0.96);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--bord);flex-shrink:0}
+.logo{font-family:var(--font-head);font-weight:900;font-size:15px;letter-spacing:.2em;color:var(--acc);cursor:pointer}
+.btn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:none;outline:none;
+  font-family:var(--font-body);font-weight:700;transition:all .2s;white-space:nowrap}
+.btn-acc{background:var(--acc);color:#000;padding:9px 20px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;border-radius:3px}
+.btn-acc:hover{background:#fff;box-shadow:0 0 22px rgba(200,255,0,.35)}
+.btn-out{background:transparent;color:var(--t0);padding:8px 16px;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;border:1px solid var(--bord);border-radius:3px}
+.btn-out:hover{border-color:var(--acc);color:var(--acc)}
+.btn-ghost{background:var(--bg3);color:var(--t1);padding:7px 13px;font-size:9px;letter-spacing:.08em;
+  border:1px solid var(--bord);border-radius:3px}
+.btn-ghost:hover{border-color:var(--acc);color:var(--acc)}
+.chip{display:inline-block;padding:3px 9px;background:rgba(200,255,0,.1);color:var(--acc);
+  font-size:8px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;border-radius:2px}
+
+/* ── HOME ── */
+.hero{min-height:90vh;display:flex;align-items:center;padding:60px 24px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 25% 60%,rgba(200,255,0,.05) 0%,transparent 55%)}
+.hero-grid{position:absolute;inset:0;pointer-events:none;opacity:.025;
+  background-image:linear-gradient(rgba(255,255,255,1)1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,1)1px,transparent 1px);
+  background-size:48px 48px}
+.h1{font-family:var(--font-head);font-weight:900;font-size:clamp(40px,9vw,88px);line-height:.94;
+  letter-spacing:-.02em;margin-bottom:22px}
+.h1 .hi{color:var(--acc);text-shadow:0 0 50px rgba(200,255,0,.22)}
+.h1 .hm{color:#252525}
+.stats{display:flex;gap:36px;margin-top:48px;flex-wrap:wrap}
+.sv{font-size:26px;font-weight:800;color:var(--acc)}
+.sl{font-size:8px;color:var(--t1);letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+
+.sec{padding:60px 24px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--bord)}
+.step{padding:36px 28px;background:var(--bg1);transition:background .2s}
+.step:hover{background:var(--bg2)}
+.sn{font-size:44px;font-weight:700;-webkit-text-stroke:1px rgba(200,255,0,.2);color:transparent;margin-bottom:14px;line-height:1}
+
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.tcard{background:var(--bg1);border:1px solid var(--bord);border-radius:7px;overflow:hidden;transition:all .3s;cursor:pointer}
+.tcard:hover{border-color:rgba(200,255,0,.18);transform:translateY(-2px)}
+
+/* ── SELECTOR ── */
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:32px}
+.cc{background:var(--bg1);border:1px solid var(--bord);border-radius:8px;padding:18px 12px;
+  cursor:pointer;transition:all .22s;text-align:center}
+.cc:hover{border-color:rgba(200,255,0,.25);background:var(--bg2);transform:translateY(-2px)}
+.cc.chosen{border-color:var(--acc);background:rgba(200,255,0,.07);box-shadow:0 0 18px rgba(200,255,0,.09)}
+.cc em{font-size:38px;display:block;margin-bottom:7px;font-style:normal}
+.cc .cn{font-family:var(--font-head);font-size:9px;font-weight:700;letter-spacing:.1em;margin-bottom:2px}
+.cc .cd{font-size:8px;color:var(--t1)}
+
+/* ── AUTH ── */
+.auth-c{flex:1;display:flex;align-items:center;justify-content:center;padding:70px 20px 40px}
+.auth-box{width:100%;max-width:400px;background:var(--bg1);border:1px solid var(--bord);border-radius:12px;padding:34px}
+.atabs{display:flex;border-bottom:1px solid var(--bord);margin-bottom:22px}
+.atab{flex:1;padding:10px;font-family:var(--font-body);font-size:9px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;background:transparent;color:var(--t1);border-bottom:2px solid transparent;cursor:pointer;transition:all .2s;margin-bottom:-1px}
+.atab.on{color:var(--acc);border-bottom-color:var(--acc)}
+.lbl{display:block;font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t1);margin:12px 0 5px}
+.inp{width:100%;padding:10px 11px;background:var(--bg3);border:1px solid var(--bord);border-radius:3px;
+  color:var(--t0);font-size:12px;font-family:var(--font-body);outline:none;transition:all .2s}
+.inp:focus{border-color:var(--acc)}
+.inp::placeholder{color:var(--t2)}
+
+/* ── MARKETPLACE ── */
+.mp-head{padding:36px 24px 24px;border-bottom:1px solid var(--bord);
+  background:radial-gradient(ellipse at 30% 50%,rgba(200,255,0,.04) 0%,transparent 60%)}
+.mp-filters{padding:11px 20px;border-bottom:1px solid var(--bord);background:var(--bg1);
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0}
+.fi{padding:8px 8px 8px 26px;background:var(--bg3);border:1px solid var(--bord);border-radius:3px;
+  color:var(--t0);font-size:11px;font-family:var(--font-body);outline:none;flex:1;min-width:0}
+.fi:focus{border-color:var(--acc)}
+.fi::placeholder{color:var(--t1)}
+.fb{padding:7px 11px;font-size:8px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  cursor:pointer;background:var(--bg3);color:var(--t1);border:1px solid var(--bord);border-radius:3px;font-family:var(--font-body)}
+.fb.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:11px;padding:20px}
+
+/* ────────────────────────────────────────────
+   ══ EDITOR SCREEN ══ FULLSCREEN CANVAS ══
+──────────────────────────────────────────── */
+#s-ed{
+  position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);overflow:hidden
+}
+#s-ed.on{display:flex}
+
+/* Editor top bar — SLIM */
+.ed-top{
+  flex-shrink:0;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;background:rgba(8,8,8,.97);border-bottom:1px solid var(--bord);z-index:60
+}
+.ed-logo{font-family:var(--font-head);font-weight:900;font-size:12px;letter-spacing:.2em;color:var(--acc)}
+/* Cloth pill in top bar */
+.cpill{
+  display:flex;align-items:center;gap:7px;
+  padding:6px 11px 6px 8px;background:var(--bg3);border:1px solid var(--bord);border-radius:20px;
+  cursor:pointer;transition:all .2s
+}
+.cpill:hover{border-color:var(--acc)}
+.cpill-em{font-size:18px;line-height:1}
+.cpill-nm{font-family:var(--font-head);font-size:9px;font-weight:700;letter-spacing:.08em}
+.cpill-arr{font-size:9px;color:var(--t1)}
+.ed-tr{display:flex;align-items:center;gap:7px}
+.ico-btn{
+  width:34px;height:34px;background:var(--bg3);border:1px solid var(--bord);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all .2s
+}
+.ico-btn:hover{border-color:var(--acc)}
+
+/* ══ THE CANVAS — occupies ALL remaining space ══ */
+#cv-wrap{
+  flex:1;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,#141414 0%,#080808 100%)
+}
+#tc{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+#tc:active{cursor:grabbing}
+
+/* Canvas corner labels */
+.cv-tl{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:3px;z-index:20;pointer-events:none}
+.cv-tr{position:absolute;top:10px;right:10px;z-index:20;pointer-events:none}
+.cv-lbl{
+  font-size:7px;letter-spacing:.1em;padding:4px 8px;
+  border:1px solid var(--bord);background:rgba(0,0,0,.75);color:var(--t1);pointer-events:all;cursor:pointer;transition:all .18s
+}
+.cv-lbl.on,.cv-lbl:hover{border-color:var(--acc);color:var(--acc);background:rgba(200,255,0,.06)}
+.rot-badge{
+  font-size:7px;letter-spacing:.09em;padding:4px 8px;border:1px solid var(--bord);
+  background:rgba(0,0,0,.75);color:var(--t1);display:flex;align-items:center;gap:5px
+}
+.rdot{width:5px;height:5px;border-radius:50%;background:var(--acc);animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* ══ BOTTOM TOOLBAR — slim 2-row bar ══ */
+.ed-bot{
+  flex-shrink:0;
+  background:rgba(8,8,8,.97);border-top:1px solid var(--bord);
+  padding:8px 10px 10px;z-index:60
+}
+/* Cloth strip — horizontal scroll */
+.c-strip{
+  display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch
+}
+.c-strip::-webkit-scrollbar{display:none}
+.csi{
+  flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:5px 9px;border:1px solid transparent;border-radius:7px;
+  cursor:pointer;transition:all .18s;min-width:46px
+}
+.csi:hover{border-color:var(--bord);background:rgba(255,255,255,.02)}
+.csi.on{border-color:var(--acc);background:rgba(200,255,0,.07)}
+.csi-em{font-size:21px;line-height:1}
+.csi-lb{font-size:7px;letter-spacing:.06em;color:var(--t1);text-transform:uppercase}
+.csi.on .csi-lb{color:var(--acc)}
+
+/* Tool buttons row */
+.t-row{
+  display:flex;gap:5px;margin-top:7px;overflow-x:auto;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch
+}
+.t-row::-webkit-scrollbar{display:none}
+.tbtn{
+  flex-shrink:0;display:flex;align-items:center;gap:5px;
+  padding:7px 12px;background:var(--bg3);border:1px solid var(--bord);border-radius:18px;
+  cursor:pointer;font-size:9px;letter-spacing:.06em;color:var(--t1);
+  transition:all .18s;white-space:nowrap;font-family:var(--font-body)
+}
+.tbtn:hover{border-color:rgba(200,255,0,.4);color:var(--t0)}
+.tbtn.lit{border-color:var(--acc);color:var(--acc);background:rgba(200,255,0,.08)}
+.tbtn .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;transition:background .2s}
+
+/* ════════════════════════════════
+   POPUP BOTTOM SHEETS
+════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;z-index:200;pointer-events:none;
+  background:rgba(0,0,0,0);transition:background .25s
+}
+.overlay.dim{pointer-events:all;background:rgba(0,0,0,.65)}
+
+.sheet{
+  position:fixed;bottom:0;left:0;right:0;z-index:210;
+  background:var(--bg1);border-top:1px solid var(--bord);
+  border-radius:16px 16px 0 0;
+  transform:translateY(110%);transition:transform .32s cubic-bezier(.4,0,.2,1);
+  max-height:65vh;display:flex;flex-direction:column
+}
+.sheet.open{transform:translateY(0)}
+.sheet-handle{
+  width:34px;height:4px;background:var(--bord);border-radius:2px;
+  margin:10px auto 0;flex-shrink:0
+}
+.sheet-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 18px 8px;border-bottom:1px solid var(--bord);flex-shrink:0
+}
+.sheet-title{font-family:var(--font-head);font-size:9px;font-weight:700;letter-spacing:.18em;color:var(--t1)}
+.sheet-close{width:26px;height:26px;background:var(--bg3);border:1px solid var(--bord);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--t1)}
+.sheet-close:hover{border-color:var(--acc);color:var(--acc)}
+.sheet-body{padding:14px 18px 22px;overflow-y:auto;flex:1}
+.sheet-body::-webkit-scrollbar{width:2px}
+.sheet-body::-webkit-scrollbar-thumb{background:var(--bord)}
+
+/* Color grid */
+.clr-g{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-bottom:10px}
+@media(min-width:480px){.clr-g{grid-template-columns:repeat(10,1fr)}}
+.csw{aspect-ratio:1;border-radius:5px;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.csw.on{border-color:var(--acc)!important;transform:scale(1.12)}
+.csw:hover{transform:scale(1.08)}
+.custom-r{display:flex;align-items:center;gap:8px;margin-top:8px}
+.custom-lbl{font-size:8px;color:var(--t1)}
+input[type=color].cpk{width:32px;height:22px;border:1px solid var(--bord);background:transparent;cursor:pointer;padding:1px;border-radius:3px}
+
+/* Pattern */
+.pat-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pat-c{
+  padding:14px 8px;border:1px solid var(--bord);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:22px;gap:5px;border-radius:6px;transition:all .15s
+}
+.pat-c .pl{font-size:8px;color:var(--t1);letter-spacing:.06em}
+.pat-c:hover,.pat-c.on{border-color:var(--acc);background:rgba(200,255,0,.05)}
+.pat-c.on .pl{color:var(--acc)}
+
+/* Size */
+.sz-big{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.sz-nb{width:40px;height:40px;border:1px solid var(--bord);background:transparent;color:var(--t0);
+  cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;border-radius:5px;transition:all .15s}
+.sz-nb:hover{border-color:var(--acc);color:var(--acc)}
+.sz-dv{flex:1;text-align:center;font-size:20px;font-weight:700;color:var(--acc)}
+.sz-sl{width:100%;-webkit-appearance:none;height:3px;background:var(--bord);outline:none;cursor:pointer;border-radius:2px;margin-bottom:12px}
+.sz-sl::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;background:var(--acc);border-radius:50%;cursor:pointer}
+.sz-tags{display:flex;gap:6px;flex-wrap:wrap}
+.sz-t{font-size:9px;padding:6px 12px;border:1px solid var(--bord);cursor:pointer;border-radius:4px;transition:all .15s}
+.sz-t:hover,.sz-t.on{border-color:var(--acc);color:var(--acc);background:rgba(200,255,0,.05)}
+
+/* Embroidery */
+.emb-l{display:flex;flex-direction:column;gap:6px}
+.emb-i{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--bord);
+  cursor:pointer;border-radius:5px;transition:all .15s;font-size:9px;letter-spacing:.07em;color:var(--t1)}
+.emb-i:hover{border-color:rgba(255,60,120,.5);color:var(--t0)}
+.emb-i.on{border-color:var(--acc2);color:var(--acc2);background:rgba(255,60,120,.05)}
+.embd{width:9px;height:9px;border-radius:50%;background:var(--bord);flex-shrink:0;transition:background .15s}
+.emb-i.on .embd{background:var(--acc2)}
+
+/* Fabric */
+.fab-g{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.fab-c{padding:16px 10px;border:1px solid var(--bord);cursor:pointer;
+  transition:all .15s;text-align:center;font-size:9px;letter-spacing:.06em;color:var(--t1);border-radius:5px}
+.fab-c:hover,.fab-c.on{border-color:var(--gold);color:var(--gold);background:rgba(212,168,83,.05)}
+.fab-ic{font-size:24px;margin-bottom:5px}
+
+/* Physics toggles */
+.ph-r{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.ph-l{font-size:9px;color:var(--t1);letter-spacing:.05em;flex:1}
+.tog{width:36px;height:18px;background:var(--bord);border-radius:9px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.tog.on{background:var(--acc)}
+.tog::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:2px;left:2px;transition:left .2s}
+.tog.on::after{left:20px}
+.ws{width:100%;-webkit-appearance:none;height:3px;background:var(--bord);cursor:pointer;border-radius:2px;margin-top:4px}
+.ws::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;background:#4af;border-radius:50%;cursor:pointer}
+
+/* Logo input */
+.logo-in{width:100%;background:var(--bg3);border:1px solid var(--bord);color:var(--t0);
+  padding:9px 11px;font-family:var(--font-body);font-size:11px;letter-spacing:.1em;
+  border-radius:3px;margin-bottom:9px;outline:none}
+.logo-in:focus{border-color:var(--acc)}
+
+/* Garment sheet */
+.gar-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gc{padding:12px 7px;border:1px solid var(--bord);border-radius:6px;text-align:center;cursor:pointer;transition:all .2s}
+.gc:hover{border-color:rgba(200,255,0,.3);background:var(--bg2)}
+.gc.on{border-color:var(--acc);background:rgba(200,255,0,.07)}
+.gc em{font-size:26px;display:block;margin-bottom:5px;font-style:normal}
+.gc span{font-size:8px;letter-spacing:.07em;color:var(--t1);text-transform:uppercase}
+.gc.on span{color:var(--acc)}
+
+/* Loading overlay */
+#ed-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:14px;background:var(--bg);z-index:100;transition:opacity .5s}
+.ld-t{font-family:var(--font-head);font-size:9px;letter-spacing:.22em;color:var(--t1)}
+.ld-bar{width:130px;height:2px;background:var(--bord);overflow:hidden;border-radius:1px}
+.ld-fill{height:100%;background:var(--acc);animation:ldf 1.4s ease forwards}
+@keyframes ldf{from{width:0}to{width:100%}}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:105px;left:50%;transform:translateX(-50%) translateY(30px);
+  z-index:9999;background:rgba(10,10,10,.95);border:1px solid var(--acc);color:var(--acc);
+  padding:8px 18px;font-size:8px;letter-spacing:.1em;border-radius:20px;
+  opacity:0;transition:all .28s;white-space:nowrap;pointer-events:none
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:480px){.cg{grid-template-columns:repeat(4,1fr)}}
+
+/* ── DRAW OVERLAY CANVAS ── */
+#draw-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:30;touch-action:none;
+  cursor:crosshair;
+}
+#draw-canvas.active{pointer-events:all;}
+
+/* ── NEW TOOL STRIP ── */
+.tool-strip{
+  display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.tool-strip::-webkit-scrollbar{display:none}
+.xtbtn{
+  flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 10px;background:var(--bg3);border:1px solid var(--bord);border-radius:10px;
+  cursor:pointer;font-size:8px;letter-spacing:.05em;color:var(--t1);
+  transition:all .18s;white-space:nowrap;font-family:var(--font-body);min-width:52px;
+}
+.xtbtn:hover{border-color:rgba(200,255,0,.4);color:var(--t0)}
+.xtbtn.on{border-color:var(--acc);color:var(--acc);background:rgba(200,255,0,.09)}
+.xtbtn .xi{font-size:18px;line-height:1}
+
+/* ── BUTTON/POCKET DESIGNS ── */
+.bp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.bp-item{
+  aspect-ratio:1;border:2px solid var(--bord);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:22px;transition:all .18s;background:var(--bg2);
+}
+.bp-item:hover{border-color:rgba(200,255,0,.4);transform:scale(1.06)}
+.bp-item.on{border-color:var(--acc);background:rgba(200,255,0,.08)}
+.bp-canvas-hint{font-size:9px;color:var(--t1);letter-spacing:.07em;margin-bottom:10px;line-height:1.6}
+
+/* ── DRAW TOOL PALETTE ── */
+.draw-palette{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.dc{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0}
+.dc.on{border-color:#fff;transform:scale(1.18)}
+.draw-tools-row{display:flex;gap:7px;margin-bottom:12px}
+.dtool{
+  flex:1;padding:9px 6px;border:1px solid var(--bord);border-radius:7px;
+  text-align:center;cursor:pointer;transition:all .15s;font-size:8px;color:var(--t1)
+}
+.dtool:hover{border-color:rgba(200,255,0,.4);color:var(--t0)}
+.dtool.on{border-color:var(--acc);color:var(--acc);background:rgba(200,255,0,.07)}
+.dtool .di{font-size:20px;display:block;margin-bottom:3px}
+.bsz-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.bsz-row label{font-size:8px;color:var(--t1);letter-spacing:.08em;white-space:nowrap}
+
+/* ── STRETCH TOOL ── */
+.stretch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stretch-item{
+  background:var(--bg2);border:1px solid var(--bord);border-radius:8px;
+  padding:12px 10px;text-align:center;
+}
+.stretch-item .si-lbl{font-size:8px;color:var(--t1);letter-spacing:.07em;margin-bottom:8px}
+.stretch-item .si-val{font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.stretch-sl{width:100%;-webkit-appearance:none;height:3px;background:var(--bord);cursor:pointer;border-radius:2px}
+.stretch-sl::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:var(--acc);border-radius:50%;cursor:pointer}
+.stretch-reset{margin-top:14px;width:100%;padding:9px;background:var(--bg3);border:1px solid var(--bord);
+  color:var(--t1);font-size:9px;font-family:var(--font-body);cursor:pointer;border-radius:5px;letter-spacing:.08em}
+.stretch-reset:hover{border-color:var(--acc);color:var(--acc)}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div class="scr on" id="s-home">
+  <div class="topbar">
+    <div class="logo" onclick="go('home')">FABER</div>
+    <div style="display:flex;gap:9px;align-items:center" id="nav-auth">
+      <button class="btn btn-out" onclick="go('auth','login')">Login</button>
+      <button class="btn btn-acc" onclick="go('auth','reg')">Sign Up</button>
+    </div>
+    <div style="display:flex;gap:9px;align-items:center" id="nav-user" hidden>
+      <button class="btn btn-acc" onclick="go('sel')" style="font-size:9px;padding:8px 16px">✦ Design</button>
+      <div style="width:32px;height:32px;border-radius:50%;background:var(--bg3);border:1px solid var(--bord);
+        display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700" id="uav" onclick="toggleUM()">J</div>
+      <div id="umenu" hidden style="position:absolute;top:58px;right:14px;background:var(--bg1);border:1px solid var(--bord);
+        border-radius:8px;overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.6);z-index:200;min-width:138px">
+        <div style="padding:10px 14px;border-bottom:1px solid var(--bord)">
+          <p style="font-size:11px;font-weight:700" id="un">johndoe</p>
+          <p style="font-size:9px;color:var(--t1)" id="ue"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ff95bf9a929e9693d19c9092">[email&#160;protected]</a></p>
+        </div>
+        <div onclick="toggleUM();go('drafts')" style="padding:9px 14px;font-size:10px;cursor:pointer;border-bottom:1px solid var(--bord)">My Drafts</div>
+        <div onclick="logout()" style="padding:9px 14px;font-size:10px;color:#ff4444;cursor:pointer">Logout</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div style="position:relative;z-index:1;max-width:580px">
+      <div class="chip" style="margin-bottom:20px">✦ Future Fashion Platform</div>
+      <h1 class="h1">DESIGN.<br/><span class="hi">CREATE.</span><br/><span class="hm">WEAR.</span></h1>
+      <p style="font-size:13px;color:var(--t1);line-height:1.75;max-width:430px;margin-bottom:30px">
+        The world's first 3D fashion design platform. Craft clothing in real-time, publish to the marketplace, and sell globally.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-acc" onclick="go('sel')" style="font-size:11px;padding:13px 26px">✦ Start Designing</button>
+        <button class="btn btn-out" onclick="go('mp')" style="font-size:11px;padding:12px 26px">Browse Market</button>
+      </div>
+      <div class="stats">
+        <div><div class="sv">350K+</div><div class="sl">Members</div></div>
+        <div><div class="sv">Free</div><div class="sl">To Start</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="background:var(--bg1);border-top:1px solid var(--bord)">
+    <div style="text-align:center;margin-bottom:44px">
+      <div class="chip" style="margin-bottom:12px">How It Works</div>
+      <h2 style="font-family:var(--font-head);font-size:clamp(20px,4vw,34px);font-weight:900;letter-spacing:-.02em">
+        Three steps to launch<br/>your fashion line
+      </h2>
+    </div>
+    <div class="steps">
+      <div class="step"><p class="sn">01</p><h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Design in 3D</h3><p style="font-size:11px;color:var(--t1);line-height:1.7">Use our real-time 3D editor. Customize colors, patterns, fabrics live.</p></div>
+      <div class="step"><p class="sn">02</p><h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Publish</h3><p style="font-size:11px;color:var(--t1);line-height:1.7">Upload to the FABER marketplace. Set your price, reach thousands.</p></div>
+      <div class="step"><p class="sn">03</p><h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Earn</h3><p style="font-size:11px;color:var(--t1);line-height:1.7">Every purchase earns revenue. Build your fashion brand from creativity.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px">
+      <div><div class="chip" style="margin-bottom:10px">Trending</div>
+      <h2 style="font-family:var(--font-head);font-size:clamp(20px,3.5vw,32px);font-weight:900;letter-spacing:-.02em">Top Designs</h2></div>
+      <button class="btn btn-out" onclick="go('mp')" style="font-size:9px">All →</button>
+    </div>
+    <div class="tcards" id="tgrid"></div>
+  </section>
+
+  <section style="padding:80px 24px;text-align:center;border-top:1px solid var(--bord);
+    background:radial-gradient(ellipse at 50% 50%,rgba(200,255,0,.05) 0%,transparent 65%)">
+    <div class="chip" style="margin-bottom:18px">Ready?</div>
+    <h2 style="font-family:var(--font-head);font-size:clamp(30px,6vw,60px);font-weight:900;letter-spacing:-.02em;margin-bottom:14px;line-height:1">
+      Start creating<br/><span style="color:var(--acc)">your future.</span>
+    </h2>
+    <p style="font-size:12px;color:var(--t1);margin-bottom:34px">Used by over 350K members. Free to start.</p>
+    <button class="btn btn-acc" onclick="go('sel')" style="font-size:12px;padding:14px 34px">Create Your Design →</button>
+  </section>
+
+  <footer style="padding:36px 24px 22px;border-top:1px solid var(--bord);background:var(--bg1)">
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px">
+      <div style="width:24px;height:24px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:900;font-size:10px;color:#000">F</div>
+      <span style="font-family:var(--font-head);font-weight:900;font-size:13px;letter-spacing:.15em">FABER</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--bord);padding-top:14px;margin-top:14px">
+      <p style="font-size:9px;color:var(--t1)">© 2026 FABER</p>
+      <p style="font-size:9px;color:var(--t1)">Made by <span style="color:var(--acc);font-weight:700">Maniac</span></p>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════ SELECTOR ══════════════ -->
+<div class="scr" id="s-sel">
+  <div class="topbar">
+    <button class="btn btn-ghost" onclick="go('home')">← Back</button>
+    <div class="logo">FABER</div>
+    <div style="width:70px"></div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:50px 20px 50px;max-width:680px;margin:0 auto;width:100%">
+    <div style="text-align:center;margin-bottom:36px">
+      <div class="chip" style="margin-bottom:12px">Step 1 of 1</div>
+      <h1 style="font-family:var(--font-head);font-size:clamp(22px,5vw,38px);font-weight:900;margin-bottom:10px">Choose Your Garment</h1>
+      <p style="font-size:11px;color:var(--t1)">Select a clothing type — switch anytime inside the editor</p>
+    </div>
+    <div class="cg" id="sel-g"></div>
+    <div style="text-align:center">
+      <button class="btn btn-acc" onclick="launchEd()" style="font-size:12px;padding:14px 40px">✦ Open 3D Editor →</button>
+      <p style="font-size:8px;color:var(--t1);margin-top:12px;letter-spacing:.06em">Drag · Rotate · Scroll · Zoom · Live Physics</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MARKETPLACE ══════════════ -->
+<div class="scr" id="s-mp">
+  <div class="topbar" style="position:sticky;top:0">
+    <button class="btn btn-ghost" onclick="go('home')">← Back</button>
+    <div class="logo">FABER</div>
+    <button class="btn btn-acc" onclick="go('sel')" style="font-size:9px;padding:7px 13px">✦ Design</button>
+  </div>
+  <div class="mp-head">
+    <div class="chip" style="margin-bottom:10px">Marketplace</div>
+    <h1 style="font-family:var(--font-head);font-size:clamp(20px,4vw,36px);font-weight:900;margin-bottom:6px">Browse Designs</h1>
+    <p style="font-size:11px;color:var(--t1)" id="mp-cnt">0 designs</p>
+  </div>
+  <div class="mp-filters">
+    <div style="position:relative;flex:1;min-width:0">
+      <input class="fi" id="mp-q" placeholder="Search designs…" oninput="filterMP()"/>
+      <span style="position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--t1);font-size:12px">🔍</span>
+    </div>
+    <button class="fb on" onclick="srt('newest',this)">New</button>
+    <button class="fb" onclick="srt('pop',this)">Hot</button>
+    <button class="fb" onclick="srt('lo',this)">$↑</button>
+    <button class="fb" onclick="srt('hi',this)">$↓</button>
+  </div>
+  <div class="mp-grid" id="mp-g" style="overflow-y:auto;flex:1"></div>
+</div>
+
+<!-- ══════════════ AUTH ══════════════ -->
+<div class="scr" id="s-auth">
+  <div class="topbar">
+    <button class="btn btn-ghost" onclick="go('home')">← Back</button>
+    <div class="logo">FABER</div>
+    <div style="width:70px"></div>
+  </div>
+  <div class="auth-c">
+    <div class="auth-box">
+      <div class="atabs">
+        <button class="atab on" id="atl" onclick="stab('l')">Login</button>
+        <button class="atab" id="atr" onclick="stab('r')">Sign Up</button>
+      </div>
+      <div id="afl">
+        <h2 style="font-size:19px;font-weight:800;margin-bottom:3px">Welcome back</h2>
+        <p style="font-size:11px;color:var(--t1);margin-bottom:4px">Sign in to continue</p>
+        <label class="lbl">Email</label><input class="inp" type="email" id="l-e" placeholder="you@example.com"/>
+        <label class="lbl">Password</label><input class="inp" type="password" id="l-p" placeholder="••••••••" style="margin-bottom:18px"/>
+        <button class="btn btn-acc" onclick="doLogin()" style="width:100%;justify-content:center;font-size:11px;padding:12px">Sign In →</button>
+        <p style="font-size:10px;text-align:center;color:var(--t1);margin-top:14px">No account? <span style="color:var(--acc);cursor:pointer;font-weight:700" onclick="stab('r')">Sign up free</span></p>
+      </div>
+      <div id="afr" hidden>
+        <h2 style="font-size:19px;font-weight:800;margin-bottom:3px">Join FABER</h2>
+        <p style="font-size:11px;color:var(--t1);margin-bottom:4px">Start designing today</p>
+        <label class="lbl">Username</label><input class="inp" type="text" id="r-u" placeholder="your.studio"/>
+        <label class="lbl">Email</label><input class="inp" type="email" id="r-e" placeholder="you@example.com"/>
+        <label class="lbl">Password</label><input class="inp" type="password" id="r-p" placeholder="••••••••" style="margin-bottom:18px"/>
+        <button class="btn btn-acc" onclick="doReg()" style="width:100%;justify-content:center;font-size:11px;padding:12px">Create Account →</button>
+        <p style="font-size:10px;text-align:center;color:var(--t1);margin-top:14px">Have account? <span style="color:var(--acc);cursor:pointer;font-weight:700" onclick="stab('l')">Sign in</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MY DRAFTS ══════════════ -->
+<div class="scr" id="s-drafts" style="overflow-y:auto">
+  <div class="topbar" style="position:sticky;top:0">
+    <button class="btn btn-ghost" onclick="go('home')">← Back</button>
+    <div class="logo">FABER</div>
+    <button class="btn btn-acc" onclick="go('sel')" style="font-size:9px;padding:7px 13px">✦ New Design</button>
+  </div>
+  <div style="padding:30px 20px;max-width:680px;margin:0 auto;width:100%">
+    <div style="margin-bottom:28px">
+      <div class="chip" style="margin-bottom:10px">My Workspace</div>
+      <h1 style="font-family:var(--font-head);font-size:clamp(22px,5vw,34px);font-weight:900;margin-bottom:6px">My Drafts</h1>
+      <p style="font-size:11px;color:var(--t1)">Save designs in the editor — open and publish them here.</p>
+    </div>
+    <div id="drafts-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     EDITOR — FULL SCREEN, NO SIDE PANELS
+══════════════════════════════════════════ -->
+<div class="scr" id="s-ed">
+
+  <!-- Slim top bar -->
+  <div class="ed-top">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="ed-logo">FABER</div>
+      <!-- Garment pill — click opens garment sheet -->
+      <div class="cpill" onclick="openSheet('sh-gar')" id="cpill">
+        <span class="cpill-em" id="pill-em">👕</span>
+        <span class="cpill-nm" id="pill-nm">T-SHIRT</span>
+        <span class="cpill-arr">▾</span>
+      </div>
+    </div>
+    <div class="ed-tr">
+      <div class="ico-btn" id="rot-btn" onclick="toggleRot()" title="Auto Rotate">↻</div>
+      <div class="ico-btn" id="pod-btn" onclick="togglePodium()" title="Pause Podium" style="font-size:14px">⏸</div>
+      <button class="btn btn-acc" onclick="saveD()" style="font-size:8px;padding:7px 13px">SAVE</button>
+      <button class="btn btn-ghost" onclick="go('home')" style="font-size:9px;padding:7px 10px">✕</button>
+    </div>
+  </div>
+
+  <!-- ★★★ CANVAS — TAKES ALL MIDDLE SPACE ★★★ -->
+  <div id="cv-wrap">
+    <!-- Loading screen -->
+    <div id="ed-load">
+      <div class="ld-t">LOADING 3D STUDIO</div>
+      <div class="ld-bar"><div class="ld-fill"></div></div>
+    </div>
+
+    <canvas id="tc"></canvas>
+    <!-- Draw overlay canvas -->
+    <canvas id="draw-canvas"></canvas>
+
+    <!-- View presets — top left, tiny, non-blocking -->
+    <div class="cv-tl">
+      <div class="cv-lbl on"  id="vF" onclick="sv(0.08,0,'vF')">FRONT</div>
+      <div class="cv-lbl"     id="vB" onclick="sv(0.08,Math.PI,'vB')">BACK</div>
+      <div class="cv-lbl"     id="vS" onclick="sv(0.08,Math.PI/2,'vS')">SIDE</div>
+      <div class="cv-lbl"     id="vT" onclick="sv(1.1,0,'vT')">TOP</div>
+    </div>
+
+    <!-- Auto-rotate badge — top right, tiny -->
+    <div class="cv-tr">
+      <div class="rot-badge"><div class="rdot" id="rd"></div><span id="rl">AUTO</span></div>
+    </div>
+  </div>
+
+  <!-- Bottom toolbar — new design tools -->
+  <div class="ed-bot">
+    <!-- Row 1: New design tool strip -->
+    <div class="tool-strip">
+      <div class="xtbtn" id="tb-col" onclick="openSheet('sh-col')">
+        <div class="xi"><div class="dot" id="col-dot" style="width:20px;height:20px;border-radius:50%;background:#111;border:1px solid #555;margin:0 auto"></div></div>COLOR
+      </div>
+      <div class="xtbtn" onclick="openSheet('sh-draw')"><div class="xi">🖌️</div>DRAW</div>
+      <div class="xtbtn" onclick="openSheet('sh-btns')"><div class="xi">🔘</div>BUTTONS</div>
+      <div class="xtbtn" onclick="openSheet('sh-pkts')"><div class="xi">🧳</div>POCKETS</div>
+      <div class="xtbtn" onclick="openSheet('sh-stretch')"><div class="xi">↔️</div>STRETCH</div>
+      <div class="xtbtn" onclick="openSheet('sh-pat')"><div class="xi">⊞</div>PATTERN</div>
+      <div class="xtbtn" onclick="openSheet('sh-sz')"><div class="xi">⬛</div>SIZE</div>
+      <div class="xtbtn" onclick="openSheet('sh-emb')"><div class="xi">✿</div>EMBROIDER</div>
+      <div class="xtbtn" onclick="openSheet('sh-fab')"><div class="xi">🧵</div>FABRIC</div>
+      <div class="xtbtn" onclick="openSheet('sh-phys')"><div class="xi">⚙</div>PHYSICS</div>
+      <div class="xtbtn" id="tb-wind" onclick="toggleWind()"><div class="xi">💨</div>WIND</div>
+      <div class="xtbtn" onclick="doShake()"><div class="xi">⚡</div>SHAKE</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ POPUP SHEETS ══════════════════ -->
+<div class="overlay" id="ov" onclick="closeSheet()"></div>
+
+<!-- Garment Sheet -->
+<div class="sheet" id="sh-gar">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">CHOOSE GARMENT</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <div class="gar-g" id="sh-gar-g"></div>
+  </div>
+</div>
+
+<!-- Color Sheet -->
+<div class="sheet" id="sh-col">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">COLOR</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <p style="font-size:8px;color:var(--t1);letter-spacing:.12em;margin-bottom:8px">BASE COLOR</p>
+    <div class="clr-g" id="cg-base"></div>
+    <div class="custom-r">
+      <div class="custom-lbl">CUSTOM</div>
+      <input type="color" class="cpk" id="cpk" value="#111111" onchange="applyHex(this.value)"/>
+    </div>
+    <p style="font-size:8px;color:var(--t1);letter-spacing:.12em;margin:14px 0 8px">ACCENT COLOR</p>
+    <div class="clr-g" id="cg-acc"></div>
+  </div>
+</div>
+
+<!-- Pattern Sheet -->
+<div class="sheet" id="sh-pat">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">PATTERN</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <div class="pat-g">
+      <div class="pat-c on"  data-p="none"     onclick="selPat(this,'none')">○<span class="pl">None</span></div>
+      <div class="pat-c"     data-p="stripes"  onclick="selPat(this,'stripes')">≡<span class="pl">Stripes</span></div>
+      <div class="pat-c"     data-p="check"    onclick="selPat(this,'check')">⊞<span class="pl">Checker</span></div>
+      <div class="pat-c"     data-p="dots"     onclick="selPat(this,'dots')">⠿<span class="pl">Dots</span></div>
+      <div class="pat-c"     data-p="camo"     onclick="selPat(this,'camo')">🌿<span class="pl">Camo</span></div>
+      <div class="pat-c"     data-p="grad"     onclick="selPat(this,'grad')">▓<span class="pl">Gradient</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Size Sheet -->
+<div class="sheet" id="sh-sz">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">SIZE</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <div class="sz-big">
+      <button class="sz-nb" id="szD">−</button>
+      <div class="sz-dv" id="szV">100%</div>
+      <button class="sz-nb" id="szU">+</button>
+    </div>
+    <input type="range" class="sz-sl" id="szSl" min="50" max="150" value="100"/>
+    <div class="sz-tags">
+      <div class="sz-t" onclick="setSz(70,this)">XS</div>
+      <div class="sz-t" onclick="setSz(82,this)">S</div>
+      <div class="sz-t on" onclick="setSz(100,this)">M</div>
+      <div class="sz-t" onclick="setSz(112,this)">L</div>
+      <div class="sz-t" onclick="setSz(124,this)">XL</div>
+      <div class="sz-t" onclick="setSz(138,this)">XXL</div>
+    </div>
+  </div>
+</div>
+
+<!-- Embroidery Sheet -->
+<div class="sheet" id="sh-emb">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">EMBROIDERY</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <div class="emb-l">
+      <div class="emb-i on"  data-e="none"     onclick="selEmb(this)"><div class="embd"></div>NONE</div>
+      <div class="emb-i"     data-e="floral"   onclick="selEmb(this)"><div class="embd"></div>FLORAL PATTERN</div>
+      <div class="emb-i"     data-e="geo"      onclick="selEmb(this)"><div class="embd"></div>GEOMETRIC</div>
+      <div class="emb-i"     data-e="logo"     onclick="selEmb(this)"><div class="embd"></div>LOGO / TEXT</div>
+      <div class="emb-i"     data-e="abstract" onclick="selEmb(this)"><div class="embd"></div>ABSTRACT ART</div>
+    </div>
+    <div id="logo-sec" hidden style="margin-top:14px">
+      <p style="font-size:8px;color:var(--t1);letter-spacing:.12em;margin-bottom:7px">LOGO TEXT</p>
+      <input class="logo-in" id="logo-tx" type="text" placeholder="YOUR TEXT" maxlength="14" oninput="updLogo()"/>
+      <div style="display:flex;gap:6px">
+        <div class="sz-t on" onclick="setLP('chest',this)">CHEST</div>
+        <div class="sz-t" onclick="setLP('back',this)">BACK</div>
+        <div class="sz-t" onclick="setLP('sleeve',this)">SLEEVE</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fabric Sheet -->
+<div class="sheet" id="sh-fab">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">FABRIC</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <div class="fab-g">
+      <div class="fab-c on" data-f="cotton"  onclick="selFab(this)"><div class="fab-ic">🧵</div>COTTON</div>
+      <div class="fab-c"    data-f="silk"    onclick="selFab(this)"><div class="fab-ic">✨</div>SILK</div>
+      <div class="fab-c"    data-f="denim"   onclick="selFab(this)"><div class="fab-ic">🌀</div>DENIM</div>
+      <div class="fab-c"    data-f="leather" onclick="selFab(this)"><div class="fab-ic">🥋</div>LEATHER</div>
+    </div>
+  </div>
+</div>
+
+<!-- Physics Sheet -->
+<div class="sheet" id="sh-phys">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">PHYSICS</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <div class="ph-r"><div class="ph-l">CLOTH DRAPE</div><div class="tog on" id="tgD" onclick="this.classList.toggle('on');physOn=this.classList.contains('on')"></div></div>
+    <div class="ph-r"><div class="ph-l">WIND EFFECT</div><div class="tog" id="tgW" onclick="tWindPh(this)"></div></div>
+    <div id="wsr" hidden style="margin-bottom:12px">
+      <p style="font-size:8px;color:var(--t1);letter-spacing:.08em;margin-bottom:4px">WIND STRENGTH</p>
+      <input type="range" class="ws" min="0" max="100" value="50" oninput="windStr=this.value/30"/>
+    </div>
+    <div class="ph-r"><div class="ph-l">GRAVITY SIM</div><div class="tog on" id="tgG" onclick="this.classList.toggle('on');gravOn=this.classList.contains('on')"></div></div>
+    <div class="ph-r"><div class="ph-l">SOFT BODY</div><div class="tog" onclick="this.classList.toggle('on')"></div></div>
+  </div>
+</div>
+
+<!-- ══ DRAW SHEET ══ -->
+<div class="sheet" id="sh-draw">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">DRAW ON GARMENT</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <div class="draw-tools-row">
+      <div class="dtool on" id="dtool-brush" onclick="setDrawTool('brush',this)"><span class="di">🖌️</span>BRUSH</div>
+      <div class="dtool" id="dtool-pencil" onclick="setDrawTool('pencil',this)"><span class="di">✏️</span>PENCIL</div>
+      <div class="dtool" id="dtool-sketch" onclick="setDrawTool('sketch',this)"><span class="di">🖊️</span>SKETCH</div>
+      <div class="dtool" id="dtool-erase" onclick="setDrawTool('erase',this)"><span class="di">🧹</span>ERASE</div>
+    </div>
+    <div class="bsz-row">
+      <label>SIZE</label>
+      <input type="range" class="stretch-sl" id="brush-size" min="2" max="40" value="8" style="flex:1" oninput="drawBrushSize=+this.value;document.getElementById('bsz-v').textContent=this.value+'px'"/>
+      <span id="bsz-v" style="font-size:9px;color:var(--acc);min-width:28px">8px</span>
+    </div>
+    <p style="font-size:8px;color:var(--t1);letter-spacing:.08em;margin-bottom:8px">COLOUR</p>
+    <div class="draw-palette" id="draw-palette"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <span style="font-size:8px;color:var(--t1)">CUSTOM</span>
+      <input type="color" class="cpk" id="draw-cpk" value="#c8ff00" onchange="setDrawColor(this.value)"/>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button onclick="toggleDrawMode()" id="draw-toggle-btn" style="flex:1;padding:10px;background:var(--acc);color:#000;border:none;font-family:var(--font-body);font-weight:700;font-size:9px;letter-spacing:.1em;cursor:pointer;border-radius:5px">✏ START DRAWING</button>
+      <button onclick="deactivateDrawMode()" style="padding:10px 12px;background:var(--bg3);color:var(--t1);border:1px solid var(--bord);font-family:var(--font-body);font-size:9px;cursor:pointer;border-radius:5px">✕ DESELECT</button>
+      <button onclick="clearDrawing()" style="padding:10px 12px;background:var(--bg3);color:var(--t1);border:1px solid var(--bord);font-family:var(--font-body);font-size:9px;cursor:pointer;border-radius:5px">CLEAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BUTTONS SHEET ══ -->
+<div class="sheet" id="sh-btns">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">ADD BUTTONS</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <p class="bp-canvas-hint" id="btn-hint">Choose a design → Pick colour → Tap "PLACE" → Tap on garment</p>
+    <div class="bp-grid" id="btn-grid">
+      <div class="bp-item on" data-btn="circle" onclick="selBtnDesign('circle',this)">⚫</div>
+      <div class="bp-item" data-btn="square" onclick="selBtnDesign('square',this)">⬛</div>
+      <div class="bp-item" data-btn="star" onclick="selBtnDesign('star',this)">⭐</div>
+      <div class="bp-item" data-btn="diamond" onclick="selBtnDesign('diamond',this)">💎</div>
+      <div class="bp-item" data-btn="flower" onclick="selBtnDesign('flower',this)">🌸</div>
+      <div class="bp-item" data-btn="toggle" onclick="selBtnDesign('toggle',this)">🔘</div>
+      <div class="bp-item" data-btn="snap" onclick="selBtnDesign('snap',this)">🔩</div>
+      <div class="bp-item" data-btn="gem" onclick="selBtnDesign('gem',this)">💠</div>
+    </div>
+    <p style="font-size:8px;color:var(--t1);letter-spacing:.07em;margin-bottom:8px">BUTTON COLOUR</p>
+    <div class="draw-palette" id="btn-palette"></div>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+      <button onclick="activateBtnPlace()" id="btn-place-btn" style="flex:1;min-width:100px;padding:10px;background:var(--acc);color:#000;border:none;font-family:var(--font-body);font-weight:700;font-size:9px;letter-spacing:.1em;cursor:pointer;border-radius:5px">👆 PLACE</button>
+      <button onclick="cancelPlaceMode()" style="padding:10px 12px;background:var(--bg3);color:var(--t1);border:1px solid var(--bord);font-family:var(--font-body);font-size:9px;cursor:pointer;border-radius:5px">✕ DESELECT</button>
+      <button onclick="undoLastBtn()" style="padding:10px 12px;background:var(--bg3);color:var(--t1);border:1px solid var(--bord);font-family:var(--font-body);font-size:9px;cursor:pointer;border-radius:5px">↩ UNDO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ POCKETS SHEET ══ -->
+<div class="sheet" id="sh-pkts">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">ADD POCKETS</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <p class="bp-canvas-hint" id="pkt-hint">Choose a style → Pick colour → Tap "PLACE" → Tap on garment</p>
+    <div class="bp-grid" id="pkt-grid">
+      <div class="bp-item on" data-pkt="patch" onclick="selPktDesign('patch',this)">🟫 Patch</div>
+      <div class="bp-item" data-pkt="chest" onclick="selPktDesign('chest',this)">📦 Chest</div>
+      <div class="bp-item" data-pkt="cargo" onclick="selPktDesign('cargo',this)">🗃️ Cargo</div>
+      <div class="bp-item" data-pkt="welt" onclick="selPktDesign('welt',this)">▬ Welt</div>
+      <div class="bp-item" data-pkt="kangaroo" onclick="selPktDesign('kangaroo',this)">🦘 Kanga</div>
+      <div class="bp-item" data-pkt="flap" onclick="selPktDesign('flap',this)">🗂️ Flap</div>
+    </div>
+    <p style="font-size:8px;color:var(--t1);letter-spacing:.07em;margin-bottom:8px">POCKET COLOUR</p>
+    <div class="draw-palette" id="pkt-palette"></div>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+      <button onclick="activatePktPlace()" id="pkt-place-btn" style="flex:1;min-width:100px;padding:10px;background:var(--acc);color:#000;border:none;font-family:var(--font-body);font-weight:700;font-size:9px;letter-spacing:.1em;cursor:pointer;border-radius:5px">👆 PLACE</button>
+      <button onclick="cancelPlaceMode()" style="padding:10px 12px;background:var(--bg3);color:var(--t1);border:1px solid var(--bord);font-family:var(--font-body);font-size:9px;cursor:pointer;border-radius:5px">✕ DESELECT</button>
+      <button onclick="undoLastPkt()" style="padding:10px 12px;background:var(--bg3);color:var(--t1);border:1px solid var(--bord);font-family:var(--font-body);font-size:9px;cursor:pointer;border-radius:5px">↩ UNDO</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STRETCH SHEET ══ -->
+<div class="sheet" id="sh-stretch">
+  <div class="sheet-handle"></div>
+  <div class="sheet-hdr">
+    <div class="sheet-title">STRETCH PARTS</div>
+    <div class="sheet-close" onclick="closeSheet()">✕</div>
+  </div>
+  <div class="sheet-body">
+    <div class="stretch-grid">
+      <div class="stretch-item">
+        <div class="si-lbl">LEFT SLEEVE</div>
+        <div class="si-val" id="sv-lsl">100%</div>
+        <input type="range" class="stretch-sl" min="50" max="180" value="100" oninput="applyStretch('lsl',+this.value)"/>
+      </div>
+      <div class="stretch-item">
+        <div class="si-lbl">RIGHT SLEEVE</div>
+        <div class="si-val" id="sv-rsl">100%</div>
+        <input type="range" class="stretch-sl" min="50" max="180" value="100" oninput="applyStretch('rsl',+this.value)"/>
+      </div>
+      <div class="stretch-item">
+        <div class="si-lbl">BODY WIDTH</div>
+        <div class="si-val" id="sv-bw">100%</div>
+        <input type="range" class="stretch-sl" min="60" max="160" value="100" oninput="applyStretch('bw',+this.value)"/>
+      </div>
+      <div class="stretch-item">
+        <div class="si-lbl">BODY HEIGHT</div>
+        <div class="si-val" id="sv-bh">100%</div>
+        <input type="range" class="stretch-sl" min="60" max="160" value="100" oninput="applyStretch('bh',+this.value)"/>
+      </div>
+      <div class="stretch-item">
+        <div class="si-lbl">SHOULDER WIDTH</div>
+        <div class="si-val" id="sv-sh">100%</div>
+        <input type="range" class="stretch-sl" min="60" max="160" value="100" oninput="applyStretch('sh',+this.value)"/>
+      </div>
+      <div class="stretch-item">
+        <div class="si-lbl">HEM / BOTTOM</div>
+        <div class="si-val" id="sv-hm">100%</div>
+        <input type="range" class="stretch-sl" min="60" max="160" value="100" oninput="applyStretch('hm',+this.value)"/>
+      </div>
+    </div>
+    <button class="stretch-reset" onclick="resetStretch()">↺ RESET ALL STRETCHES</button>
+  </div>
+</div>
+
+<!-- ══ PLACEMENT OVERLAY — shown when waiting for a tap ══ -->
+<div id="place-overlay" style="display:none;position:fixed;inset:0;z-index:500;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:120px;pointer-events:all;">
+  <!-- Dimmed bg with hole concept — just a semi-transparent banner at top -->
+  <div style="position:absolute;top:0;left:0;right:0;background:rgba(0,0,0,.55);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;z-index:2;">
+    <div>
+      <div id="place-label" style="font-family:var(--font-head);font-size:11px;color:var(--acc);letter-spacing:.15em;margin-bottom:3px">TAP TO PLACE</div>
+      <div style="font-size:9px;color:var(--t1)">Tap anywhere on the garment</div>
+    </div>
+    <button onclick="cancelPlaceMode()" style="padding:8px 14px;background:rgba(255,60,120,.15);border:1px solid rgba(255,60,120,.5);color:#ff3c78;font-family:var(--font-body);font-size:9px;cursor:pointer;border-radius:20px;letter-spacing:.08em">✕ CANCEL</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+/* ════════════════ DATA ════════════════ */
+// LISTINGS removed — marketplace now shows only published designs
+const CLOTHS=[
+  {id:'tshirt',nm:'T-Shirt',em:'👕',ds:'Crew neck tee'},
+  {id:'hoodie',nm:'Hoodie', em:'🥷',ds:'Pullover hood'},
+  {id:'jacket',nm:'Jacket', em:'🧥',ds:'Structured jacket'},
+  {id:'shirt', nm:'Shirt',  em:'👔',ds:'Button-up collar'},
+  {id:'pants', nm:'Pants',  em:'👖',ds:'Full trousers'},
+  {id:'shorts',nm:'Shorts', em:'🩳',ds:'Above knee'},
+  {id:'dress', nm:'Dress',  em:'👗',ds:'Elegant dress'},
+];
+const COLS=['#111111','#f5f5f0','#1a3a8c','#cc2200','#1e6b30','#7b2fa8','#d4a853','#2a7a9e','#e8ff00','#ff6b35','#ff3c78','#2d2d2d'];
+const ACCS=['#c8ff00','#ffffff','#ff3c78','#d4a853','#4af3ff','#ff6b35','#7b2fa8','#111111'];
+
+/* ════════════════ STATE ════════════════ */
+let loggedIn=false,_user='johndoe',_email='j@email.com';
+let liked=new Set(),sortMode='newest';
+let selCloth='tshirt',threeReady=false;
+let activeSheet=null,_toastT;
+
+/* GLB model cache: type -> THREE.Group */
+const GLB_CACHE={};
+
+/* ════════════════ DRAFT / MARKETPLACE STATE ════════════════ */
+// drafts: [{id, name, garment, color, accent, pattern, fabric, embroidery, createdAt, published}]
+let drafts=[];
+let publishedDesigns=[]; // only published ones appear in marketplace
+let draftCounter=0;
+
+/* Supabase-ready stubs — swap bodies when connecting backend */
+const DB={
+  saveDraft:async(draft)=>{
+    // TODO: await supabase.from('drafts').upsert(draft)
+    const existing=drafts.findIndex(d=>d.id===draft.id);
+    if(existing>=0)drafts[existing]=draft;else drafts.push(draft);
+    return draft;
+  },
+  getDrafts:async()=>{
+    // TODO: return (await supabase.from('drafts').select('*').eq('user_id',currentUser.id)).data
+    return drafts;
+  },
+  publishDraft:async(id)=>{
+    // TODO: await supabase.from('drafts').update({published:true}).eq('id',id)
+    const d=drafts.find(x=>x.id===id);
+    if(!d)return null;
+    d.published=true;
+    if(!publishedDesigns.find(x=>x.id===id)) publishedDesigns.push(d);
+    return d;
+  },
+  getPublished:async()=>{
+    // TODO: return (await supabase.from('drafts').select('*').eq('published',true)).data
+    return publishedDesigns;
+  }
+};
+
+/* ════════════════ ROUTER ════════════════ */
+function go(pg,sub){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-'+pg).classList.add('on');
+  if(pg==='auth') stab(sub==='reg'?'r':'l');
+  if(pg==='mp')   renderMP(publishedDesigns);
+  if(pg==='home'){window.scrollTo(0,0);renderTrending();}
+  if(pg==='drafts') renderDrafts();
+}
+
+/* ════════════════ AUTH ════════════════ */
+function stab(t){
+  document.getElementById('afl').hidden=t!=='l';
+  document.getElementById('afr').hidden=t!=='r';
+  document.getElementById('atl').classList.toggle('on',t==='l');
+  document.getElementById('atr').classList.toggle('on',t==='r');
+}
+function doLogin(){
+  const e=document.getElementById('l-e').value,p=document.getElementById('l-p').value;
+  if(!e||!p){toast('Fill in all fields');return;}
+  loginOk(e.split('@')[0]||'user',e);
+}
+function doReg(){
+  const u=document.getElementById('r-u').value,e=document.getElementById('r-e').value,p=document.getElementById('r-p').value;
+  if(!u||!e||!p){toast('Fill in all fields');return;}
+  loginOk(u,e);
+}
+function loginOk(u,e){
+  loggedIn=true;_user=u;_email=e;
+  document.getElementById('uav').textContent=u[0].toUpperCase();
+  document.getElementById('un').textContent=u;
+  document.getElementById('ue').textContent=e;
+  document.getElementById('nav-auth').hidden=true;
+  document.getElementById('nav-user').hidden=false;
+  toast('Welcome '+u+' ✦');go('sel');
+}
+function logout(){
+  loggedIn=false;
+  document.getElementById('nav-auth').hidden=false;
+  document.getElementById('nav-user').hidden=true;
+  document.getElementById('umenu').hidden=true;
+  toast('Logged out');go('home');
+}
+function toggleUM(){
+  const m=document.getElementById('umenu');m.hidden=!m.hidden;
+}
+
+/* ════════════════ TRENDING ════════════════ */
+function renderTrending(){
+  const data=publishedDesigns.slice(0,6);
+  const grid=document.getElementById('tgrid');
+  if(!data.length){grid.innerHTML='<p style="font-size:11px;color:var(--t1);grid-column:1/-1;padding:20px 0">No designs published yet.</p>';return;}
+  grid.innerHTML=data.map((d,i)=>`
+    <div class="tcard" style="animation:fadeup .5s ${i*.07}s ease both">
+      <div style="height:165px;background:radial-gradient(ellipse at 50% 70%,${d.bg||'#1a1a1a'} 0%,#050505 65%);
+        display:flex;align-items:center;justify-content:center;position:relative">
+        <span style="font-size:66px">${d.em||'👕'}</span>
+        <div style="position:absolute;top:8px;right:8px;background:var(--acc);color:#000;font-size:7px;font-weight:700;padding:2px 6px;letter-spacing:.1em">${(d.garment||'design').toUpperCase()}</div>
+      </div>
+      <div style="padding:12px">
+        <p style="font-weight:700;font-size:12px;margin-bottom:3px">${d.name}</p>
+        <p style="font-size:9px;color:var(--t1);margin-bottom:10px">@${d.by||_user}</p>
+      </div>
+    </div>`).join('');
+}
+
+/* ════════════════ MARKETPLACE ════════════════ */
+let mpSort='newest';
+function renderMP(data){
+  const cnt=document.getElementById('mp-cnt');
+  const grid=document.getElementById('mp-g');
+  cnt.textContent=data.length+' design'+(data.length!==1?'s':'');
+  if(!data.length){
+    grid.innerHTML='<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;gap:14px"><div style="font-size:36px">🛍</div><p style="font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--t1)">No designs published yet.</p><p style="font-size:10px;color:var(--t2);text-align:center;max-width:240px">Save a design in the editor and publish it to see it here.</p></div>';
+    return;
+  }
+  grid.innerHTML=data.map((d,i)=>`
+    <div class="tcard" style="animation:fadeup .4s ${i*.04}s ease both">
+      <div style="height:175px;background:radial-gradient(ellipse at 50% 60%,${d.bg||'#1a1a1a'} 0%,#040404 65%);
+        display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+        <span style="font-size:70px">${d.em||'👕'}</span>
+        <div style="position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);border:1px solid var(--bord);padding:2px 6px;font-size:7px;color:var(--t1)">${(d.garment||'design').toLowerCase()}</div>
+      </div>
+      <div style="padding:12px">
+        <h3 style="font-size:12px;font-weight:700;margin-bottom:3px">${d.name}</h3>
+        <p style="font-size:9px;color:var(--t1);margin-bottom:11px">@${d.by||_user}</p>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;gap:8px">
+            <button onclick="doLike('${d.id}',this)" style="background:none;border:none;cursor:pointer;font-size:9px;color:${liked.has(d.id)?'#ff4477':'var(--t1)'};display:flex;align-items:center;gap:2px;font-family:inherit">♥ <span>0</span></button>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function filterMP(){
+  const q=document.getElementById('mp-q').value.toLowerCase();
+  let d=publishedDesigns.filter(x=>(x.name||'').toLowerCase().includes(q)||(x.garment||'').toLowerCase().includes(q));
+  if(mpSort==='pop') d=[...d];
+  renderMP(d);
+}
+function srt(s,btn){mpSort=s;document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');filterMP();}
+function doLike(id,btn){if(!loggedIn){toast('Login to like');go('auth','l');return;}if(liked.has(id)){liked.delete(id);btn.style.color='var(--t1)';}else{liked.add(id);btn.style.color='#ff4477';}}
+function addCart(id){if(!loggedIn){toast('Login to purchase');go('auth','l');return;}toast('Added to cart 🛍');}
+
+/* ════════════════ SELECTOR ════════════════ */
+function buildSel(){
+  document.getElementById('sel-g').innerHTML=CLOTHS.map(c=>`
+    <div class="cc ${c.id===selCloth?'chosen':''}" onclick="pickCl('${c.id}',this)">
+      <em>${c.em}</em>
+      <div class="cn">${c.nm}</div>
+      <div class="cd">${c.ds}</div>
+    </div>`).join('');
+}
+function pickCl(id,el){
+  selCloth=id;
+  document.querySelectorAll('.cc').forEach(c=>c.classList.remove('chosen'));
+  el.classList.add('chosen');
+}
+function launchEd(){
+  go('ed');
+  if(!threeReady){init3();threeReady=true;}
+  else swCl(selCloth,null,true);
+  syncPill(selCloth);
+}
+
+/* ════════════════ SHEET SYSTEM ════════════════ */
+function openSheet(id){
+  if(activeSheet) document.getElementById(activeSheet).classList.remove('open');
+  if(id==='sh-gar') buildGarSheet();
+  if(id==='sh-draw') buildDrawPalette();
+  if(id==='sh-btns') buildBtnPalette();
+  if(id==='sh-pkts') buildPktPalette();
+  document.getElementById(id).classList.add('open');
+  document.getElementById('ov').classList.add('dim');
+  activeSheet=id;
+}
+function closeSheet(){
+  if(activeSheet){document.getElementById(activeSheet).classList.remove('open');activeSheet=null;}
+  document.getElementById('ov').classList.remove('dim');
+}
+function buildGarSheet(){
+  document.getElementById('sh-gar-g').innerHTML=CLOTHS.map(c=>`
+    <div class="gc ${c.id===selCloth?'on':''}" onclick="swClSheet('${c.id}',this)">
+      <em>${c.em}</em><span>${c.nm.toUpperCase()}</span>
+    </div>`).join('');
+}
+function swClSheet(id,el){
+  document.querySelectorAll('.gc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  const idx=CLOTHS.findIndex(c=>c.id===id);
+  const si=document.querySelectorAll('.csi')[idx];
+  swCl(id,si);
+  closeSheet();
+}
+
+/* ════════════════ THREE.JS 3D ════════════════ */
+let R,SC,CAM,CLK;
+let podG,ringM,cPiv,cGrp,mat;
+let rY=0,rX=0.08,zZ=6.2,autR=true,drg=false,pX=0,pY=0;
+let physOn=true,windOn=false,gravOn=true,windStr=1.5,shkT=0;
+let curH='#111111',curA='#c8ff00',curP='none',embT='none',lgPos='chest',lgM=null;
+
+function init3(){
+  const cv=document.getElementById('tc');
+  const wp=document.getElementById('cv-wrap');
+  R=new THREE.WebGLRenderer({canvas:cv,antialias:true,physicallyCorrectLights:true});
+  R.setPixelRatio(Math.min(devicePixelRatio,2));
+  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+  R.outputEncoding=THREE.sRGBEncoding;
+  R.toneMapping=THREE.ACESFilmicToneMapping;
+  R.toneMappingExposure=1.8;  // brighter exposure so garment looks vivid
+
+  SC=new THREE.Scene();
+  SC.background=new THREE.Color(0x0a0a0a);
+  SC.fog=new THREE.Fog(0x0a0a0a,22,36);
+
+  CAM=new THREE.PerspectiveCamera(36,1,.1,100);
+
+  function rsz(){
+    const w=wp.clientWidth,h=wp.clientHeight;
+    R.setSize(w,h);CAM.aspect=w/h;CAM.updateProjectionMatrix();
+  }
+  rsz();new ResizeObserver(rsz).observe(wp);
+
+  /* LIGHTS — scene base (unchanged) */
+  SC.add(new THREE.AmbientLight(0xffffff,.6));
+  const kl=new THREE.SpotLight(0xffffff,2.4);
+  kl.position.set(4,11,6);kl.castShadow=true;kl.shadow.mapSize.set(2048,2048);kl.angle=Math.PI/5;kl.penumbra=.4;SC.add(kl);
+  const fl=new THREE.DirectionalLight(0xc8ff00,.22);fl.position.set(-5,4,-3);SC.add(fl);
+  const rl=new THREE.DirectionalLight(0xff3c78,.28);rl.position.set(0,3,-6);SC.add(rl);
+  const tl=new THREE.SpotLight(0xffffff,3.8);
+  tl.position.set(0,13,0);tl.angle=Math.PI/7;tl.penumbra=.88;tl.castShadow=true;tl.target.position.set(0,0,0);SC.add(tl);SC.add(tl.target);
+
+  /* GARMENT-SPECIFIC STUDIO LIGHTS — wrap around the model for realism */
+  // Front key light — warm white, aimed directly at garment
+  const gKey=new THREE.SpotLight(0xfff5e8,6.0);
+  gKey.position.set(0,8,5);gKey.angle=Math.PI/6;gKey.penumbra=0.7;
+  gKey.castShadow=false;
+  const gKeyT=new THREE.Object3D();gKeyT.position.set(0,3.4,0);SC.add(gKeyT);
+  gKey.target=gKeyT;SC.add(gKey);SC.add(gKeyT);
+
+  // Left fill light — cool white
+  const gFill=new THREE.DirectionalLight(0xe8f0ff,3.5);
+  gFill.position.set(-5,6,2);SC.add(gFill);
+
+  // Right rim light — slight warmth for depth
+  const gRim=new THREE.DirectionalLight(0xffeedd,2.8);
+  gRim.position.set(5,5,-3);SC.add(gRim);
+
+  // Back separation light — makes garment pop from background
+  const gBack=new THREE.DirectionalLight(0xffffff,2.0);
+  gBack.position.set(0,4,-6);SC.add(gBack);
+
+  /* ══ PODIUM — elegant fashion display stand ══ */
+  podG=new THREE.Group();SC.add(podG);
+
+  // Base platform — wide
+  const bM=new THREE.MeshStandardMaterial({color:0x141414,metalness:.92,roughness:.1});
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.6,.12,72),bM);
+  base.position.y=-.06;base.receiveShadow=true;podG.add(base);
+
+  // Slim column
+  const cM=new THREE.MeshStandardMaterial({color:0x1e1e1e,metalness:.94,roughness:.08});
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,2.0,32),cM);
+  col.position.y=1.0;col.castShadow=true;podG.add(col);
+
+  // Top platform — where garment hovers above
+  const tpM=new THREE.MeshStandardMaterial({color:0x262626,metalness:.9,roughness:.07,envMapIntensity:1});
+  const tp=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.1,48),tpM);
+  tp.position.y=2.05;podG.add(tp);
+
+  // Glowing base ring
+  const rMat=new THREE.MeshStandardMaterial({color:0xc8ff00,metalness:.9,roughness:.08,emissive:0xc8ff00,emissiveIntensity:.3});
+  ringM=new THREE.Mesh(new THREE.TorusGeometry(2.4,.032,16,80),rMat);
+  ringM.rotation.x=Math.PI/2;ringM.position.y=.02;podG.add(ringM);
+
+  // Top platform ring — highlights where garment hovers
+  const tr2=new THREE.Mesh(new THREE.TorusGeometry(.73,.016,12,48),
+    new THREE.MeshStandardMaterial({color:0xc8ff00,emissive:0xc8ff00,emissiveIntensity:.35,metalness:.9}));
+  tr2.rotation.x=Math.PI/2;tr2.position.y=2.11;podG.add(tr2);
+
+  // Subtle halo glow disc under garment
+  const hM=new THREE.MeshBasicMaterial({color:0xc8ff00,transparent:true,opacity:.05,side:THREE.DoubleSide});
+  const halo=new THREE.Mesh(new THREE.CircleGeometry(.9,32),hM);
+  halo.rotation.x=-Math.PI/2;halo.position.y=2.12;podG.add(halo);
+
+  // Floor
+  const flr=new THREE.Mesh(new THREE.CircleGeometry(11,72),
+    new THREE.MeshStandardMaterial({color:0x070707,metalness:.18,roughness:.94}));
+  flr.rotation.x=-Math.PI/2;flr.position.y=-.13;flr.receiveShadow=true;SC.add(flr);
+  const grd=new THREE.GridHelper(16,28,0x161616,0x111111);grd.position.y=-.12;SC.add(grd);
+
+  /* ══ GARMENT GROUP — floats ABOVE podium top ══ */
+  mat=new THREE.MeshStandardMaterial({color:new THREE.Color(curH),roughness:.82,metalness:.05,side:THREE.DoubleSide});
+  cPiv=new THREE.Group();SC.add(cPiv);
+  cGrp=new THREE.Group();cPiv.add(cGrp);
+  // Position: platform top at y=2.1, garment center at y=3.4
+  // This gives clear visual separation — podium visible below, garment above
+  cGrp.position.set(0,3.4,0);
+
+  buildCl(selCloth);
+
+  /* ORBIT */
+  cv.addEventListener('mousedown',e=>{drg=true;pX=e.clientX;pY=e.clientY;autR=false;updR(false);},{passive:true});
+  cv.addEventListener('touchstart',e=>{drg=true;pX=e.touches[0].clientX;pY=e.touches[0].clientY;autR=false;updR(false);},{passive:true});
+  window.addEventListener('mouseup',()=>drg=false);
+  window.addEventListener('touchend',()=>drg=false);
+  window.addEventListener('mousemove',e=>{if(!drg)return;rY+=(e.clientX-pX)*.008;rX+=(e.clientY-pY)*.005;rX=Math.max(-.4,Math.min(.82,rX));pX=e.clientX;pY=e.clientY;});
+  window.addEventListener('touchmove',e=>{if(!drg)return;rY+=(e.touches[0].clientX-pX)*.008;rX+=(e.touches[0].clientY-pY)*.005;rX=Math.max(-.4,Math.min(.82,rX));pX=e.touches[0].clientX;pY=e.touches[0].clientY;},{passive:true});
+  cv.addEventListener('wheel',e=>{zZ=Math.max(3.8,Math.min(12,zZ+e.deltaY*.007));},{passive:true});
+
+  buildCG('cg-base',COLS,applyHex);
+  buildCG('cg-acc',ACCS,applyAcc);
+
+  const szSl=document.getElementById('szSl');
+  document.getElementById('szU').onclick=()=>updSz(+szSl.value+10);
+  document.getElementById('szD').onclick=()=>updSz(+szSl.value-10);
+  szSl.oninput=e=>updSz(+e.target.value);
+
+  CLK=new THREE.Clock();
+  anim();
+  setTimeout(()=>{const l=document.getElementById('ed-load');if(l){l.style.opacity='0';setTimeout(()=>l.remove(),500);}},1500);
+}
+
+/* ════ GARMENT BUILDERS — realistic clothing shapes ════ */
+function clrG(g){while(g.children.length)g.remove(g.children[0]);}
+
+/* Shared fabric material */
+function fabricMat(col){
+  return new THREE.MeshStandardMaterial({
+    color:new THREE.Color(col||curH),
+    roughness:.78, metalness:.02,
+    side:THREE.DoubleSide
+  });
+}
+/* Accent/trim material */
+function trimMat(col){
+  return new THREE.MeshStandardMaterial({
+    color:new THREE.Color(col||'#cccccc'),
+    roughness:.4, metalness:.3,
+    side:THREE.DoubleSide
+  });
+}
+
+/* Build a smooth extruded shape from 2D points */
+function extShape(pts2d, depth, m){
+  const sh=new THREE.Shape();
+  sh.moveTo(pts2d[0][0],pts2d[0][1]);
+  for(let i=1;i<pts2d.length;i++) sh.lineTo(pts2d[i][0],pts2d[i][1]);
+  sh.closePath();
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:depth||.12,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:3});
+  const mesh=new THREE.Mesh(geo,m);
+  mesh.castShadow=true;
+  return mesh;
+}
+
+/* Tube sleeve along a bezier path */
+function tubeSleeve(x0,y0, x1,y1, x2,y2, topR,botR, mat, segs){
+  const curve=new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(x0,y0,0),
+    new THREE.Vector3(x1,y1,0),
+    new THREE.Vector3(x2,y2,0)
+  );
+  // Taper by using different radii — approximate with TubeGeometry + custom radius
+  const pts=curve.getPoints(segs||14);
+  const group=new THREE.Group();
+  for(let i=0;i<pts.length-1;i++){
+    const t=i/(pts.length-1);
+    const r=topR+(botR-topR)*t;
+    const p=pts[i], pn=pts[i+1];
+    const dir=new THREE.Vector3().subVectors(pn,p);
+    const len=dir.length();
+    const cyl=new THREE.Mesh(new THREE.CylinderGeometry(r,r+(botR-topR)/(pts.length),len,16,1,false),mat);
+    cyl.castShadow=true;
+    const mid=new THREE.Vector3().addVectors(p,pn).multiplyScalar(.5);
+    cyl.position.copy(mid);
+    cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+    group.add(cyl);
+  }
+  group.userData.isSleeve=true;
+  return group;
+}
+
+/* ── WIND SIMULATION STATE ── */
+let windMeshes=[];   // [{mesh, origPositions, origNormals}]
+let windPhase=0;
+
+function registerWindMesh(mesh){
+  const pos=mesh.geometry.attributes.position;
+  const orig=new Float32Array(pos.array.length);
+  orig.set(pos.array);
+  windMeshes.push({mesh,orig});
+}
+
+function applyWindToMeshes(t){
+  if(!windMeshes.length)return;
+  const wStr=windOn?windStr*0.018:0.004;
+  const shkStr=shkT>0?shkT*0.06:0;
+  windPhase=t;
+  for(const {mesh,orig} of windMeshes){
+    if(!mesh.parent)continue; // removed
+    const pos=mesh.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const oi=i*3;
+      const ox=orig[oi],oy=orig[oi+1],oz=orig[oi+2];
+      // Wind ripples stronger at bottom/edges (further from center top)
+      const distFromTop=Math.max(0,0.9-oy*0.4);
+      const wave=Math.sin(t*3.2+ox*4.1+oy*2.8)*wStr*distFromTop;
+      const wave2=Math.cos(t*2.1+oy*3.3+oz)*wStr*distFromTop*.5;
+      const shk=shkStr*Math.sin(t*22+i*.7)*distFromTop;
+      pos.setXYZ(i, ox+wave2, oy, oz+wave+shk);
+    }
+    pos.needsUpdate=true;
+    mesh.geometry.computeVertexNormals();
+  }
+}
+
+/* ─── T-SHIRT ─── */
+function bTShirt(){
+  clrG(cGrp); windMeshes=[];
+  const m=fabricMat();
+
+  // Main body — front panel shape
+  const bodyPts=[
+    [-0.52, -0.78],[0.52,-0.78],[0.56,0.0],[0.5,0.52],
+    [0.38,0.74],[0.19,0.82],[0.0,0.84],[-0.19,0.82],
+    [-0.38,0.74],[-0.5,0.52],[-0.56,0.0]
+  ];
+  const body=extShape(bodyPts,.16,m);
+  body.position.set(0,0,0);
+  cGrp.add(body);
+  registerWindMesh(body);
+
+  // Crew neck hole
+  const neckShape=new THREE.Shape();
+  neckShape.absarc(0,0.76,.16,0,Math.PI*2,false);
+  const neckGeo=new THREE.ExtrudeGeometry(neckShape,{depth:.17,bevelEnabled:false});
+  const neckMesh=new THREE.Mesh(neckGeo,m);
+  neckMesh.position.z=-.005;
+  cGrp.add(neckMesh); // this cuts visually via overlap — neck collar ring
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.16,.038,14,40),m);
+  collar.position.set(0,.76,.09);
+  collar.rotation.x=Math.PI/2;
+  cGrp.add(collar);
+
+  // Short sleeves — angled tubes
+  for(const s of[-1,1]){
+    const sl=tubeSleeve(s*.52,0.72, s*.78,0.58, s*.96,0.38, .19,.17,m,10);
+    cGrp.add(sl);
+    // Sleeve hem cuff
+    const cuff=new THREE.Mesh(new THREE.TorusGeometry(.17,.025,10,28),m);
+    cuff.position.set(s*.96,0.38,.04);
+    cuff.rotation.x=Math.PI/2;
+    cuff.rotation.z=s*.3;
+    cGrp.add(cuff);
+  }
+
+  mat=m;
+}
+
+/* ─── HOODIE ─── */
+function bHoodie(){
+  clrG(cGrp); windMeshes=[];
+  const m=fabricMat();
+  const wm=new THREE.MeshStandardMaterial({color:new THREE.Color(curH),roughness:.72,metalness:.02,side:THREE.DoubleSide});
+
+  // Body — wider, slightly tapered bottom (ribband)
+  const bodyPts=[
+    [-0.58,-0.82],[0.58,-0.82],
+    [0.62,0.0],[0.56,0.5],
+    [0.44,0.74],[0.22,0.84],
+    [0.0,0.86],[-0.22,0.84],
+    [-0.44,0.74],[-0.56,0.5],[-0.62,0.0]
+  ];
+  const body=extShape(bodyPts,.18,m);
+  cGrp.add(body);
+  registerWindMesh(body);
+
+  // Rib hem band at bottom
+  const ribGeo=new THREE.BoxGeometry(1.18,.08,.2);
+  const rib=new THREE.Mesh(ribGeo,m);
+  rib.position.set(0,-.82+.04,0);
+  cGrp.add(rib);
+
+  // Long sleeves — hanging slightly down
+  for(const s of[-1,1]){
+    const sl=tubeSleeve(
+      s*.56, 0.72,
+      s*.88, 0.32,
+      s*.94,-0.34,
+      .235,.165, m, 14
+    );
+    cGrp.add(sl);
+    // Rib cuff at wrist
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.165,.165,.065,24),m);
+    cuff.position.set(s*.94,-.34,.04);
+    cuff.rotation.z=s*.15;
+    cGrp.add(cuff);
+  }
+
+  // Hood — large partial torus + back bulge
+  const hoodPts=[
+    [-.32,0.86],[-.38,1.04],[-.32,1.34],[-.14,1.56],
+    [0,1.62],[.14,1.56],[.32,1.34],[.38,1.04],[.32,0.86]
+  ];
+  const hoodMesh=extShape(hoodPts,.22,m);
+  hoodMesh.position.z=.0;
+  cGrp.add(hoodMesh);
+
+  // Hood inner shadow panel
+  const hoodInner=extShape([
+    [-.24,0.9],[-.30,1.06],[-.24,1.3],[-.1,1.46],
+    [0,1.5],[.1,1.46],[.24,1.3],[.30,1.06],[.24,0.9]
+  ],.04, new THREE.MeshStandardMaterial({color:0x111111,roughness:.9,side:THREE.DoubleSide}));
+  hoodInner.position.z=.185;
+  cGrp.add(hoodInner);
+
+  // Drawstrings
+  const dsMat=new THREE.MeshStandardMaterial({color:0xdddddd,roughness:.55});
+  for(const s of[-1,1]){
+    const dsCurve=new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(s*.06,0.88,.2),
+      new THREE.Vector3(s*.07,0.42,.22),
+      new THREE.Vector3(s*.08,-.2,.18)
+    );
+    const dsTube=new THREE.Mesh(
+      new THREE.TubeGeometry(dsCurve,10,.01,8,false),dsMat);
+    cGrp.add(dsTube);
+    const tip=new THREE.Mesh(new THREE.CylinderGeometry(.022,.018,.055,8),trimMat('#aaaaaa'));
+    tip.position.set(s*.08,-.22,.18);
+    cGrp.add(tip);
+  }
+
+  // Kangaroo pocket
+  const pktPts=[[-0.34,-.08],[0.34,-.08],[0.36,.12],[0.28,.2],[-0.28,.2],[-0.36,.12]];
+  const pkt=extShape(pktPts,.04,new THREE.MeshStandardMaterial({color:new THREE.Color(curH),roughness:.75,metalness:.0,side:THREE.DoubleSide}));
+  pkt.position.set(0,-.22,.17);
+  cGrp.add(pkt);
+
+  mat=m;
+}
+
+/* ─── JACKET ─── */
+function bJacket(){
+  clrG(cGrp); windMeshes=[];
+  const m=fabricMat();
+
+  // Body
+  const bodyPts=[
+    [-0.56,-0.82],[0.56,-0.82],
+    [0.6,0.0],[0.54,0.52],
+    [0.42,0.74],[0.2,0.82],[0.0,0.84],
+    [-0.2,0.82],[-0.42,0.74],[-0.54,0.52],[-0.6,0.0]
+  ];
+  const body=extShape(bodyPts,.17,m);
+  cGrp.add(body);
+  registerWindMesh(body);
+
+  // Collar
+  const colPts=[[-0.18,0.84],[-0.3,0.98],[-0.22,1.12],[-0.06,1.16],[0.06,1.16],[0.22,1.12],[0.3,0.98],[0.18,0.84],[0.06,0.78],[-0.06,0.78]];
+  const colMesh=extShape(colPts,.14,m);
+  colMesh.position.z=.01;
+  cGrp.add(colMesh);
+
+  // Long sleeves
+  for(const s of[-1,1]){
+    const sl=tubeSleeve(s*.54,0.7,s*.88,0.28,s*.94,-.38,.24,.16,m,14);
+    cGrp.add(sl);
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.06,24),
+      trimMat('#1a1a1a'));
+    cuff.position.set(s*.94,-.38,.04);cuff.rotation.z=s*.12;
+    cGrp.add(cuff);
+    // Pocket flap
+    const pf=extShape([[-0.14,-.0],[.14,-.0],[.16,.1],[-.16,.1]],.03,m);
+    pf.position.set(s*.3,-.54,.16);
+    cGrp.add(pf);
+  }
+
+  // Zipper line
+  const zpGeo=new THREE.BoxGeometry(.014,1.38,.014);
+  const zp=new THREE.Mesh(zpGeo,trimMat('#cccccc'));
+  zp.position.set(0,.0,.17);
+  cGrp.add(zp);
+  const zpull=new THREE.Mesh(new THREE.BoxGeometry(.044,.08,.044),trimMat('#dddddd'));
+  zpull.position.set(0,.62,.19);
+  cGrp.add(zpull);
+
+  mat=m;
+}
+
+/* ─── SHIRT ─── */
+function bShirt(){
+  clrG(cGrp); windMeshes=[];
+  const m=fabricMat();
+
+  const bodyPts=[
+    [-0.5,-0.82],[0.5,-0.82],
+    [0.54,0.0],[0.48,0.52],[0.36,0.74],
+    [0.18,0.82],[0.0,0.84],[-0.18,0.82],
+    [-0.36,0.74],[-0.48,0.52],[-0.54,0.0]
+  ];
+  const body=extShape(bodyPts,.14,m);
+  cGrp.add(body);
+  registerWindMesh(body);
+
+  // Collar points
+  const colM=new THREE.MeshStandardMaterial({color:new THREE.Color(curH),roughness:.42,side:THREE.DoubleSide});
+  for(const s of[-1,1]){
+    const colPts=[[0,0.84],[s*.22,0.86],[s*.28,0.98],[s*.14,1.12],[0,1.06]];
+    const col=extShape(colPts,.1,colM);
+    col.position.z=.02;
+    cGrp.add(col);
+  }
+
+  // Long sleeves
+  for(const s of[-1,1]){
+    const sl=tubeSleeve(s*.48,0.68,s*.84,0.26,s*.9,-.38,.22,.15,m,14);
+    cGrp.add(sl);
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.065,24),m);
+    cuff.position.set(s*.9,-.38,.03);cuff.rotation.z=s*.1;
+    cGrp.add(cuff);
+  }
+
+  // Buttons
+  const bMat=trimMat('#e8e8e8');
+  for(let i=0;i<6;i++){
+    const btn=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.013,10),bMat);
+    btn.position.set(0,.64-i*.22,.15);
+    btn.rotation.x=Math.PI/2;
+    cGrp.add(btn);
+  }
+
+  mat=m;
+}
+
+/* ─── PANTS ─── */
+function bPants(){
+  clrG(cGrp); windMeshes=[];
+  const m=fabricMat();
+
+  // Waistband
+  const wbGeo=new THREE.CylinderGeometry(.48,.46,.13,36);
+  const wb=new THREE.Mesh(wbGeo,m);
+  wb.position.y=.72; cGrp.add(wb);
+
+  // Hip block
+  const hipPts=[[-0.46,.0],[0.46,.0],[0.48,.32],[0.44,.62],[-0.44,.62],[-0.48,.32]];
+  const hip=extShape(hipPts,.38,m);
+  hip.position.set(0,.1,-.19);
+  cGrp.add(hip);
+
+  // Two legs — extruded shapes
+  for(const s of[-1,1]){
+    const legPts=[[s*.04,.6],[s*.42,.6],[s*.44,.32],[s*.4,-.22],[s*.38,-.72],[s*.36,-1.12],[s*.04,-1.12]];
+    const leg=extShape(legPts,.32,m);
+    leg.position.set(0,0,-.16);
+    cGrp.add(leg);
+    registerWindMesh(leg);
+  }
+
+  // Belt
+  const belt=new THREE.Mesh(new THREE.CylinderGeometry(.485,.485,.055,36),
+    new THREE.MeshStandardMaterial({color:0x1a1005,roughness:.5,metalness:.2}));
+  belt.position.y=.76; cGrp.add(belt);
+  const buckle=new THREE.Mesh(new THREE.BoxGeometry(.1,.068,.03),trimMat('#d4a853'));
+  buckle.position.set(0,.76,.16); cGrp.add(buckle);
+
+  mat=m;
+}
+
+/* ─── SHORTS ─── */
+function bShorts(){
+  clrG(cGrp); windMeshes=[];
+  const m=fabricMat();
+
+  const wb=new THREE.Mesh(new THREE.CylinderGeometry(.46,.44,.12,36),m);
+  wb.position.y=.36; cGrp.add(wb);
+
+  const hipPts=[[-0.44,.0],[0.44,.0],[0.46,.24],[0.42,.5],[-0.42,.5],[-0.46,.24]];
+  const hip=extShape(hipPts,.36,m);
+  hip.position.set(0,.1,-.18);
+  cGrp.add(hip);
+
+  for(const s of[-1,1]){
+    const legPts=[[s*.04,.48],[s*.4,.48],[s*.42,.26],[s*.38,-.04],[s*.34,-.38],[s*.04,-.38]];
+    const leg=extShape(legPts,.3,m);
+    leg.position.set(0,0,-.15);
+    cGrp.add(leg);
+    registerWindMesh(leg);
+  }
+
+  // Drawstring
+  const dsMat=new THREE.MeshStandardMaterial({color:0xaaaaaa,roughness:.6});
+  const dsCurve=new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(-.1,.4,.15),new THREE.Vector3(0,.34,.17),new THREE.Vector3(.1,.4,.15));
+  cGrp.add(new THREE.Mesh(new THREE.TubeGeometry(dsCurve,8,.008,8,false),dsMat));
+
+  mat=m;
+}
+
+/* ─── DRESS / JACKET+SKIRT ─── */
+function bDress(){
+  clrG(cGrp); windMeshes=[];
+  const m=fabricMat();
+
+  // Bodice
+  const bodPts=[
+    [-0.36,-0.02],[0.36,-0.02],[0.38,.22],[0.34,.5],
+    [0.24,.72],[0.14,.82],[0.06,.86],[-0.06,.86],
+    [-0.14,.82],[-0.24,.72],[-0.34,.5],[-0.38,.22]
+  ];
+  const bod=extShape(bodPts,.15,m);
+  cGrp.add(bod);
+
+  // Straps
+  for(const s of[-1,1]){
+    const strGeo=new THREE.BoxGeometry(.07,.44,.025);
+    const str=new THREE.Mesh(strGeo,m);
+    str.position.set(s*.18,.84+.2,0.06);
+    str.rotation.z=-s*.12;
+    cGrp.add(str);
+  }
+
+  // Waist band
+  const waist=new THREE.Mesh(new THREE.CylinderGeometry(.385,.385,.055,40),
+    new THREE.MeshStandardMaterial({color:new THREE.Color(curA),roughness:.4,metalness:.1}));
+  waist.position.y=-.015; cGrp.add(waist);
+
+  // Skirt — many segments so wind deforms it nicely
+  const skirtShape=new THREE.Shape();
+  skirtShape.moveTo(-.38,0);
+  skirtShape.quadraticCurveTo(-.72,-.44,-1.0,-.92);
+  skirtShape.lineTo(1.0,-.92);
+  skirtShape.quadraticCurveTo(.72,-.44,.38,0);
+  skirtShape.closePath();
+  const skirtGeo=new THREE.ExtrudeGeometry(skirtShape,{
+    depth:.14,bevelEnabled:true,bevelSize:.02,bevelThickness:.02,bevelSegments:3,
+    curveSegments:24
+  });
+  const skirt=new THREE.Mesh(skirtGeo,m);
+  skirt.position.set(0,-.04,-.07);
+  skirt.castShadow=true;
+  cGrp.add(skirt);
+  registerWindMesh(skirt);
+
+  // Second skirt layer for volume
+  const sk2=skirt.clone();
+  sk2.position.set(0,-.04,-.22);
+  sk2.scale.set(1.06,1.06,1);
+  const m2=fabricMat();m2.color.set(curH);m2.transparent=true;m2.opacity=.82;
+  sk2.material=m2;
+  cGrp.add(sk2);
+  registerWindMesh(sk2);
+
+  mat=m;
+}
+
+const BUILDERS={tshirt:bTShirt,hoodie:bHoodie,jacket:bJacket,shirt:bShirt,pants:bPants,shorts:bShorts,dress:bDress};
+
+/* ═══ GLB LOADER — loads your real 3D models ═══ */
+const GLB_FILES={
+  tshirt:'t_shirt.glb',
+  shirt:'white_shirt.glb',
+  dress:'a_jacket_with_a_skirt.glb'
+};
+
+function loadGarmentGLB(type, file, onDone){
+  if(GLB_CACHE[type]){
+    clrG(cGrp); windMeshes=[];
+    const clone=SkeletonUtils_clone(GLB_CACHE[type]);
+    setupGLBModel(clone);
+    cGrp.add(clone);
+    onDone&&onDone(true);
+    return;
+  }
+  const loader=new THREE.GLTFLoader();
+  loader.load(file, function(gltf){
+    const model=gltf.scene;
+    setupGLBModel(model);
+    GLB_CACHE[type]=model;
+    clrG(cGrp); windMeshes=[];
+    cGrp.add(model);
+    onDone&&onDone(true);
+  }, undefined, function(err){
+    console.warn(type+' GLB failed:', err);
+    onDone&&onDone(false);
+  });
+}
+
+/* Deep clone that works without SkeletonUtils */
+function SkeletonUtils_clone(src){
+  try{
+    // Try simple clone first
+    return src.clone(true);
+  }catch(e){
+    return src.clone();
+  }
+}
+
+function setupGLBModel(model){
+  // 1. Reset all transforms completely
+  model.position.set(0,0,0);
+  model.rotation.set(0,0,0);
+  model.scale.set(1,1,1);
+  model.updateMatrixWorld(true);
+
+  // 2. Measure bounding box of raw model
+  const box=new THREE.Box3().setFromObject(model);
+  const size=new THREE.Vector3();
+  const center=new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+
+  // 3. Scale so the tallest axis = 1.9 units (garment height)
+  const maxDim=Math.max(size.x,size.y,size.z)||1;
+  const s=1.9/maxDim;
+  model.scale.setScalar(s);
+
+  // 4. Center X/Z at origin, sit bottom at y=0
+  //    (cGrp sits at y=3.4 above podium already)
+  const bmin=box.min.y*s;
+  model.position.set(
+    -center.x*s,
+    -bmin,       // bottom flush at y=0
+    -center.z*s
+  );
+
+  // 5. Make every mesh use fabric-quality rendering
+  model.traverse(function(child){
+    if(!child.isMesh) return;
+    child.castShadow=true;
+    child.receiveShadow=true;
+    const mats=Array.isArray(child.material)?child.material:[child.material];
+    mats.forEach(function(m){
+      m.roughness=0.82;
+      m.metalness=0.0;
+      m.envMapIntensity=0.6;
+      m.side=THREE.FrontSide;
+      m.needsUpdate=true;
+    });
+  });
+}
+
+function buildCl(t){
+  windMeshes=[];
+  clrG(cGrp);
+  if(GLB_FILES[t]){
+    // Use your real GLB model
+    loadGarmentGLB(t, GLB_FILES[t], function(ok){
+      if(!ok && BUILDERS[t]){ BUILDERS[t](); }
+      applyEmb();
+    });
+  } else {
+    // Procedural fallback for hoodie/jacket/pants/shorts
+    if(BUILDERS[t]) BUILDERS[t]();
+    applyEmb();
+  }
+}
+
+/* PHYSICS — body sway + skirt wind. Never mutate GLB vertices */
+function doPhys(t){
+  if(!GLB_FILES[selCloth]){
+    applyWindToMeshes(t); // only on procedural meshes
+  }
+}
+
+/* ANIMATION LOOP */
+function anim(){
+  requestAnimationFrame(anim);
+  const t=CLK.getElapsedTime();
+  if(autR) rY+=.005;
+
+  // Camera — straight front-on view like a fashion display
+  CAM.position.x=Math.sin(rY)*Math.cos(rX)*zZ;
+  CAM.position.y=Math.sin(rX)*zZ+2.8;
+  CAM.position.z=Math.cos(rY)*Math.cos(rX)*zZ;
+  CAM.lookAt(0,2.8,0);
+
+  podG.rotation.y=podPaused?podG.rotation.y:t*.1;
+  cPiv.position.y=Math.sin(t*.5)*.05; // gentle float
+
+  // Wind sway — rock the whole garment slightly when wind is on
+  if(windOn){
+    const sw=Math.sin(t*1.8)*windStr*.018;
+    cGrp.rotation.z=sw;
+    cGrp.rotation.x=Math.sin(t*1.2)*windStr*.008;
+    // Swing sleeves (tubeSleeve groups)
+    cGrp.children.forEach(c=>{
+      if(c.userData&&c.userData.isSleeve){
+        c.rotation.z+=(Math.sin(t*2.4+c.position.x)*windStr*.04-c.rotation.z)*.12;
+        c.rotation.x+=(Math.sin(t*1.9)*windStr*.02-c.rotation.x)*.08;
+      }
+    });
+  } else {
+    cGrp.rotation.z*=.92;
+    cGrp.rotation.x*=.92;
+  }
+
+  if(shkT>0){
+    cGrp.rotation.z+=Math.sin(t*18)*shkT*.06;
+    shkT-=.016;
+  }
+
+  doPhys(t);
+  ringM.material.emissiveIntensity=.2+Math.sin(t*2.)*.1;
+  R.render(SC,CAM);
+}
+
+/* ════ CONTROLS ════ */
+function updR(on){document.getElementById('rd').style.background=on?'var(--acc)':'var(--t1)';document.getElementById('rl').textContent=on?'AUTO':'MANUAL';}
+function toggleRot(){autR=!autR;updR(autR);}
+let podPaused=false;
+function togglePodium(){
+  podPaused=!podPaused;
+  const btn=document.getElementById('pod-btn');
+  btn.textContent=podPaused?'▶':'⏸';
+  btn.style.color=podPaused?'var(--acc)':'';
+  toast(podPaused?'⏸ PODIUM PAUSED — drag to rotate':'▶ PODIUM SPINNING');
+}
+function sv(rx,ry,id){
+  autR=false;updR(false);rX=rx;rY=typeof ry==='string'?eval(ry):ry;
+  document.querySelectorAll('.cv-lbl').forEach(b=>b.classList.remove('on'));
+  if(id){const el=document.getElementById(id);if(el)el.classList.add('on');}
+}
+
+function buildCG(id,list,cb){
+  const g=document.getElementById(id);g.innerHTML='';
+  list.forEach((h,i)=>{
+    const s=document.createElement('div');s.className='csw'+(i===0?' on':'');
+    s.style.background=h;s.title=h;
+    s.addEventListener('click',()=>{g.querySelectorAll('.csw').forEach(x=>x.classList.remove('on'));s.classList.add('on');cb(h);});
+    g.appendChild(s);
+  });
+}
+function applyHex(h){
+  curH=h;
+  document.getElementById('cpk').value=h;
+  document.getElementById('col-dot').style.background=h;
+  if(mat){mat.color.set(h);mat.needsUpdate=true;}
+  if(cGrp){
+    cGrp.traverse(function(child){
+      if(!child.isMesh)return;
+      const mats=Array.isArray(child.material)?child.material:[child.material];
+      mats.forEach(function(m){
+        if(m&&m.color&&m.metalness<0.3){
+          m.color.set(h);m.needsUpdate=true;
+        }
+      });
+    });
+  }
+  if(curP!=='none')applyPat(curP);
+}
+function applyAcc(h){curA=h;if(mat){mat.emissive=new THREE.Color(h);mat.emissiveIntensity=.04;mat.needsUpdate=true;}}
+function selPat(el,p){
+  document.querySelectorAll('.pat-c').forEach(c=>c.classList.remove('on'));el.classList.add('on');curP=p;
+  if(!mat)return;if(p==='none'){mat.map=null;mat.needsUpdate=true;closeSheet();return;}
+  applyPat(p);toast('PATTERN: '+p.toUpperCase());closeSheet();
+}
+function applyPat(p){
+  const c=document.createElement('canvas');c.width=128;c.height=128;
+  const ctx=c.getContext('2d');ctx.fillStyle=curH;ctx.fillRect(0,0,128,128);
+  ctx.strokeStyle=curA;ctx.lineWidth=2.5;
+  if(p==='stripes'){for(let x=0;x<128;x+=16){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,128);ctx.stroke();}}
+  else if(p==='check'){for(let x=0;x<128;x+=22)for(let y=0;y<128;y+=22){if((Math.floor(x/22)+Math.floor(y/22))%2===0){ctx.fillStyle=curA+'55';ctx.fillRect(x,y,22,22);}}}
+  else if(p==='dots'){ctx.fillStyle=curA;for(let x=12;x<128;x+=22)for(let y=12;y<128;y+=22){ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fill();}}
+  else if(p==='camo'){['#2d4a1e','#1a3a0a','#3a2d0a','#1a2a0a'].forEach(col=>{ctx.fillStyle=col;for(let k=0;k<9;k++){ctx.beginPath();ctx.ellipse(Math.random()*128,Math.random()*128,7+Math.random()*18,4+Math.random()*11,Math.random()*Math.PI,0,Math.PI*2);ctx.fill();}});}
+  else if(p==='grad'){const gd=ctx.createLinearGradient(0,0,128,128);gd.addColorStop(0,curH);gd.addColorStop(1,curA);ctx.fillStyle=gd;ctx.fillRect(0,0,128,128);}
+  const tx=new THREE.CanvasTexture(c);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(2,2);
+  mat.map=tx;mat.needsUpdate=true;
+}
+function updSz(v){v=Math.max(50,Math.min(150,v));document.getElementById('szSl').value=v;document.getElementById('szV').textContent=v+'%';if(cGrp)cGrp.scale.setScalar(v/100);}
+function setSz(v,el){document.querySelectorAll('.sz-t').forEach(t=>t.classList.remove('on'));el.classList.add('on');updSz(v);}
+function selFab(c){
+  document.querySelectorAll('.fab-c').forEach(x=>x.classList.remove('on'));c.classList.add('on');const f=c.dataset.f;
+  if(mat){if(f==='silk'){mat.roughness=.13;mat.metalness=.42;}else if(f==='leather'){mat.roughness=.28;mat.metalness=.32;}else if(f==='denim'){mat.roughness=.97;mat.metalness=0;}else{mat.roughness=.82;mat.metalness=.05;}mat.needsUpdate=true;}
+  toast('FABRIC: '+f.toUpperCase());closeSheet();
+}
+function selEmb(el){
+  document.querySelectorAll('.emb-i').forEach(e=>e.classList.remove('on'));el.classList.add('on');embT=el.dataset.e;
+  document.getElementById('logo-sec').hidden=embT!=='logo';
+  applyEmb();toast('EMBROIDERY: '+embT.toUpperCase());
+}
+function applyEmb(){
+  if(!cGrp)return;cGrp.children.filter(c=>c.userData.emb).forEach(c=>cGrp.remove(c));
+  if(embT==='none')return;
+  const em=col=>new THREE.MeshStandardMaterial({color:col,roughness:.5,metalness:.2,side:THREE.DoubleSide});
+  if(embT==='floral'){for(let i=0;i<6;i++){const m=new THREE.Mesh(new THREE.CircleGeometry(.044,8),em(0xff3c78));const a=(i/6)*Math.PI*2;m.position.set(Math.cos(a)*.13,.15+Math.sin(a)*.11,.082);m.userData.emb=true;cGrp.add(m);}const c2=new THREE.Mesh(new THREE.CircleGeometry(.058,8),em(0xffdd00));c2.position.set(0,.15,.084);c2.userData.emb=true;cGrp.add(c2);}
+  else if(embT==='geo'){[[new THREE.BoxGeometry(.26,.26,.01),0xc8ff00,true],[new THREE.CircleGeometry(.14,6),0x4af3ff,false],[new THREE.CircleGeometry(.07,4),0xff3c78,false]].forEach(([g,col,wf],i)=>{const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,wireframe:wf,metalness:.5,side:THREE.DoubleSide}));m.position.set(0,.22-i*.005,.072+i*.005);m.userData.emb=true;cGrp.add(m);});}
+  else if(embT==='abstract'){for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.CircleGeometry(.018+Math.random()*.038,6),em(new THREE.Color().setHSL(Math.random(),.9,.58)));m.position.set((Math.random()-.5)*.7,(Math.random()-.5)*.9+.15,.076);m.userData.emb=true;cGrp.add(m);}}
+}
+function updLogo(){if(lgM){cGrp.remove(lgM);lgM=null;}if(embT!=='logo')return;const tx=document.getElementById('logo-tx').value||'FABER';const c=document.createElement('canvas');c.width=256;c.height=64;const ctx=c.getContext('2d');ctx.clearRect(0,0,256,64);ctx.font='bold 36px monospace';ctx.fillStyle=curA;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx.toUpperCase(),128,32);const te=new THREE.CanvasTexture(c);lgM=new THREE.Mesh(new THREE.PlaneGeometry(.62,.15),new THREE.MeshStandardMaterial({map:te,transparent:true,side:THREE.DoubleSide,depthWrite:false}));const p=lgPos==='chest'?{x:0,y:.22,z:.082}:lgPos==='back'?{x:0,y:.2,z:-.082}:{x:-.52,y:.3,z:0};lgM.position.set(p.x,p.y,p.z);if(lgPos==='back')lgM.rotation.y=Math.PI;if(lgPos==='sleeve')lgM.rotation.z=Math.PI/6;lgM.userData.emb=true;cGrp.add(lgM);}
+function setLP(p,el){document.querySelectorAll('#logo-sec .sz-t').forEach(t=>t.classList.remove('on'));el.classList.add('on');lgPos=p;updLogo();}
+function toggleWind(){windOn=!windOn;windStr=windOn?1.5:0;document.getElementById('tb-wind').classList.toggle('lit',windOn);document.getElementById('tgW').classList.toggle('on',windOn);document.getElementById('wsr').hidden=!windOn;toast(windOn?'💨 WIND ON':'WIND OFF');}
+function tWindPh(tog){tog.classList.toggle('on');windOn=tog.classList.contains('on');windStr=windOn?1.5:0;document.getElementById('wsr').hidden=!windOn;document.getElementById('tb-wind').classList.toggle('lit',windOn);}
+function doShake(){shkT=1.0;toast('⚡ SHAKE!');}
+/* ════════════════ DRAFT SYSTEM ════════════════ */
+function captureDesignState(){
+  const garmentInfo=CLOTHS.find(c=>c.id===selCloth)||{nm:'Design',em:'👕'};
+  return {
+    id:'draft_'+(++draftCounter)+'_'+Date.now(),
+    name:'Draft '+ draftCounter,
+    garment:selCloth,
+    garmentName:garmentInfo.nm,
+    em:garmentInfo.em,
+    color:curH,
+    accent:curA,
+    pattern:curP,
+    fabric:document.querySelector('.fab-c.on')?.dataset?.f||'cotton',
+    embroidery:embT,
+    size:document.getElementById('szSl')?.value||'100',
+    createdAt:new Date().toISOString(),
+    published:false,
+    by:_user,
+    bg:curH+'33'
+  };
+}
+
+async function saveD(){
+  if(!loggedIn){toast('Login to save');go('auth','l');return;}
+  const design=captureDesignState();
+  await DB.saveDraft(design);
+  toast('✦ DRAFT SAVED');
+  renderDrafts();
+}
+
+function renderDrafts(){
+  const el=document.getElementById('drafts-list');
+  if(!el)return;
+  if(!drafts.length){
+    el.innerHTML='<p style="font-size:11px;color:var(--t1);padding:30px 0;text-align:center">No drafts yet. Save a design to get started.</p>';
+    return;
+  }
+  el.innerHTML=drafts.map(d=>`
+    <div style="background:var(--bg1);border:1px solid ${d.published?'rgba(200,255,0,.3)':'var(--bord)'};border-radius:8px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px">
+      <div style="font-size:36px;flex-shrink:0">${d.em}</div>
+      <div style="flex:1;min-width:0">
+        <p style="font-weight:700;font-size:12px;margin-bottom:3px">${d.name}</p>
+        <p style="font-size:9px;color:var(--t1);margin-bottom:6px">${d.garmentName} · ${d.color} · ${new Date(d.createdAt).toLocaleDateString()}</p>
+        <span style="font-size:8px;padding:2px 8px;border-radius:2px;font-weight:700;letter-spacing:.1em;${d.published?'background:rgba(200,255,0,.12);color:var(--acc)':'background:var(--bg3);color:var(--t2)'}">${d.published?'PUBLISHED':'DRAFT'}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+        <button class="btn btn-ghost" onclick="openDraft('${d.id}')" style="font-size:8px;padding:6px 10px">✏ Edit</button>
+        ${!d.published?`<button class="btn btn-acc" onclick="publishDraft('${d.id}')" style="font-size:8px;padding:6px 10px">↑ Publish</button>`:'<span style="font-size:8px;color:var(--acc);text-align:center;padding:6px 0">✓ Live</span>'}
+      </div>
+    </div>`).join('');
+}
+
+function openDraft(id){
+  const d=drafts.find(x=>x.id===id);
+  if(!d)return;
+  selCloth=d.garment;
+  curH=d.color;curA=d.accent;curP=d.pattern;embT=d.embroidery||'none';
+  go('ed');
+  if(!threeReady){init3();threeReady=true;}
+  else{swCl(selCloth,null,true);applyHex(curH);}
+  syncPill(selCloth);
+  // Show publish button in editor for this draft
+  showDraftPublishBtn(d);
+  toast('DRAFT LOADED: '+d.name);
+}
+
+function showDraftPublishBtn(draft){
+  let btn=document.getElementById('publish-draft-btn');
+  if(!btn){
+    btn=document.createElement('button');
+    btn.id='publish-draft-btn';
+    btn.className='btn btn-out';
+    btn.style.cssText='font-size:8px;padding:7px 11px';
+    document.querySelector('.ed-tr').insertBefore(btn,document.querySelector('.ed-tr').firstChild);
+  }
+  if(draft.published){
+    btn.textContent='✓ Published';
+    btn.style.color='var(--acc)';
+    btn.style.borderColor='var(--acc)';
+    btn.onclick=null;
+  } else {
+    btn.textContent='↑ Publish';
+    btn.onclick=()=>publishDraft(draft.id);
+  }
+}
+
+async function publishDraft(id){
+  const d=await DB.publishDraft(id);
+  if(!d)return;
+  toast('✦ PUBLISHED TO MARKETPLACE!');
+  renderDrafts();
+  // refresh publish btn if in editor
+  const btn=document.getElementById('publish-draft-btn');
+  if(btn){btn.textContent='✓ Published';btn.style.color='var(--acc)';btn.style.borderColor='var(--acc)';btn.onclick=null;}
+}
+
+function syncPill(id){
+  const c=CLOTHS.find(x=>x.id===id);if(!c)return;
+  document.getElementById('pill-em').textContent=c.em;
+  document.getElementById('pill-nm').textContent=c.nm.toUpperCase();
+}
+function swCl(type,el,silent){
+  selCloth=type;
+  document.querySelectorAll('.csi').forEach(c=>c.classList.remove('on'));
+  if(el)el.classList.add('on');
+  syncPill(type);
+  if(!mat)return;
+  cGrp.scale.setScalar(.01);
+  buildCl(type);applyHex(curH);
+  if(curP!=='none')applyPat(curP);
+  updSz(+document.getElementById('szSl').value);
+  let s=.01;const target=+document.getElementById('szSl').value/100;
+  const pop=()=>{s=Math.min(target,s+.06*target);cGrp.scale.setScalar(s);if(s<target)requestAnimationFrame(pop);};
+  pop();
+  if(!silent)toast('GARMENT: '+type.toUpperCase());
+}
+
+/* ════ TOAST ════ */
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(_toastT);_toastT=setTimeout(()=>t.classList.remove('show'),2200);}
+
+/* ════ INIT ════ */
+/* ══════════════════════════════════════
+   DRAW TOOL
+══════════════════════════════════════ */
+let drawActive=false;
+let drawTool='brush';
+let drawColor='#c8ff00';
+let drawBrushSize=8;
+let drawCtx=null;
+let drawIsDown=false;
+let drawLast={x:0,y:0};
+
+const DRAW_COLORS=['#c8ff00','#ff3c78','#4af3ff','#ffffff','#ff6b35','#d4a853','#7b2fa8','#000000','#1e6b30','#1a3a8c'];
+
+function initDrawCanvas(){
+  const dc=document.getElementById('draw-canvas');
+  const wp=document.getElementById('cv-wrap');
+  dc.width=wp.clientWidth||window.innerWidth;
+  dc.height=wp.clientHeight||window.innerHeight;
+  drawCtx=dc.getContext('2d');
+
+  dc.addEventListener('pointerdown',e=>{
+    if(!drawActive)return;
+    drawIsDown=true;
+    const r=dc.getBoundingClientRect();
+    drawLast={x:e.clientX-r.left,y:e.clientY-r.top};
+    drawDot(drawLast.x,drawLast.y);
+  });
+  dc.addEventListener('pointermove',e=>{
+    if(!drawActive||!drawIsDown)return;
+    const r=dc.getBoundingClientRect();
+    const p={x:e.clientX-r.left,y:e.clientY-r.top};
+    drawStroke(drawLast,p);drawLast=p;
+  });
+  dc.addEventListener('pointerup',()=>drawIsDown=false);
+  dc.addEventListener('pointercancel',()=>drawIsDown=false);
+}
+
+function drawDot(x,y){
+  if(!drawCtx)return;
+  drawCtx.save();
+  if(drawTool==='erase'){drawCtx.globalCompositeOperation='destination-out';}
+  else{drawCtx.globalCompositeOperation='source-over';}
+  drawCtx.beginPath();
+  drawCtx.arc(x,y,drawBrushSize*.5,0,Math.PI*2);
+  drawCtx.fillStyle=drawColor;drawCtx.fill();
+  drawCtx.restore();
+}
+
+function drawStroke(from,to){
+  if(!drawCtx)return;
+  drawCtx.save();
+  drawCtx.lineCap='round';drawCtx.lineJoin='round';
+  if(drawTool==='erase'){
+    drawCtx.globalCompositeOperation='destination-out';
+    drawCtx.lineWidth=drawBrushSize*2.5;
+    drawCtx.strokeStyle='rgba(0,0,0,1)';
+  } else if(drawTool==='brush'){
+    drawCtx.globalCompositeOperation='source-over';
+    drawCtx.lineWidth=drawBrushSize;
+    drawCtx.strokeStyle=drawColor;
+    drawCtx.globalAlpha=0.92;
+  } else if(drawTool==='pencil'){
+    drawCtx.globalCompositeOperation='source-over';
+    drawCtx.lineWidth=Math.max(1,drawBrushSize*.38);
+    drawCtx.strokeStyle=drawColor;
+    drawCtx.globalAlpha=0.78;
+  } else if(drawTool==='sketch'){
+    drawCtx.globalCompositeOperation='source-over';
+    drawCtx.lineWidth=Math.max(1,drawBrushSize*.3);
+    drawCtx.strokeStyle=drawColor;
+    drawCtx.globalAlpha=0.5;
+    // extra jitter lines for sketch feel
+    for(let j=0;j<2;j++){
+      drawCtx.beginPath();
+      drawCtx.moveTo(from.x+(Math.random()-.5)*4,from.y+(Math.random()-.5)*4);
+      drawCtx.lineTo(to.x+(Math.random()-.5)*4,to.y+(Math.random()-.5)*4);
+      drawCtx.stroke();
+    }
+  }
+  drawCtx.beginPath();
+  drawCtx.moveTo(from.x,from.y);
+  drawCtx.lineTo(to.x,to.y);
+  drawCtx.stroke();
+  drawCtx.restore();
+}
+
+function setDrawTool(t,el){
+  drawTool=t;
+  document.querySelectorAll('.dtool').forEach(d=>d.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function setDrawColor(c){
+  drawColor=c;
+  document.getElementById('draw-cpk').value=c;
+  document.querySelectorAll('#draw-palette .dc').forEach(d=>d.classList.remove('on'));
+}
+
+function toggleDrawMode(){
+  drawActive=!drawActive;
+  const dc=document.getElementById('draw-canvas');
+  const btn=document.getElementById('draw-toggle-btn');
+  if(drawActive){
+    if(!drawCtx)initDrawCanvas();
+    dc.classList.add('active');
+    btn.textContent='✅ DRAWING — tap canvas';
+    btn.style.background='#ff3c78';
+    closeSheet();
+    toast('🖌️ DRAW MODE ON — close to stop');
+  } else {
+    deactivateDrawMode();
+  }
+}
+
+function deactivateDrawMode(){
+  drawActive=false;
+  drawIsDown=false;
+  const dc=document.getElementById('draw-canvas');
+  dc.classList.remove('active');
+  const btn=document.getElementById('draw-toggle-btn');
+  if(btn){btn.textContent='✏ START DRAWING';btn.style.background='var(--acc)';}
+  toast('DRAW MODE OFF');
+}
+
+function clearDrawing(){
+  if(drawCtx){const dc=document.getElementById('draw-canvas');drawCtx.clearRect(0,0,dc.width,dc.height);}
+  placedButtons=[];placedPockets=[];
+  toast('CANVAS CLEARED');
+}
+
+function buildDrawPalette(){
+  const g=document.getElementById('draw-palette');
+  if(!g||g.children.length)return;
+  DRAW_COLORS.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='dc'+(i===0?' on':'');
+    d.style.background=c;d.title=c;
+    d.addEventListener('click',()=>{drawColor=c;document.getElementById('draw-cpk').value=c;document.querySelectorAll('#draw-palette .dc').forEach(x=>x.classList.remove('on'));d.classList.add('on');});
+    g.appendChild(d);
+  });
+}
+
+/* ══════════════════════════════════════
+   PLACEMENT SYSTEM — shared by buttons & pockets
+══════════════════════════════════════ */
+let placeModeActive=false;
+let placeType=null; // 'btn' or 'pkt'
+let _placeTapHandler=null;
+
+function startPlaceMode(type, label){
+  // Ensure draw canvas is ready
+  if(!drawCtx)initDrawCanvas();
+  placeModeActive=true;
+  placeType=type;
+
+  // Show overlay banner
+  const ov=document.getElementById('place-overlay');
+  document.getElementById('place-label').textContent='👆 TAP TO PLACE '+label;
+  ov.style.display='flex';
+
+  // Attach tap to the 3D canvas — not draw-canvas so user sees the real garment
+  const tc=document.getElementById('tc');
+  _placeTapHandler=function(e){
+    e.preventDefault();e.stopPropagation();
+    const r=tc.getBoundingClientRect();
+    const cx=e.touches?e.touches[0].clientX:e.clientX;
+    const cy=e.touches?e.touches[0].clientY:e.clientY;
+    const x=cx-r.left, y=cy-r.top;
+    // Map tc coords to draw-canvas coords (may differ in size)
+    const dc=document.getElementById('draw-canvas');
+    const sx=(dc.width/tc.offsetWidth)*x;
+    const sy=(dc.height/tc.offsetHeight)*y;
+    if(placeType==='btn') placeButtonAt(sx,sy);
+    else if(placeType==='pkt') placePocketAt(sx,sy);
+    cancelPlaceMode();
+  };
+  tc.addEventListener('pointerdown',_placeTapHandler,{once:true});
+  toast('👆 TAP THE GARMENT TO PLACE');
+}
+
+function cancelPlaceMode(){
+  placeModeActive=false;
+  document.getElementById('place-overlay').style.display='none';
+  if(_placeTapHandler){
+    document.getElementById('tc').removeEventListener('pointerdown',_placeTapHandler);
+    _placeTapHandler=null;
+  }
+  toast('PLACEMENT CANCELLED');
+}
+
+/* ══════════════════════════════════════
+   BUTTONS TOOL
+══════════════════════════════════════ */
+let activeBtnDesign='circle';
+let btnColor='#cccccc';
+let placedButtons=[];
+
+const BTN_EMOJIS={circle:'⚫',square:'⬛',star:'⭐',diamond:'💎',flower:'🌸',toggle:'🔘',snap:'🔩',gem:'💠'};
+
+function buildBtnPalette(){
+  const g=document.getElementById('btn-palette');
+  if(!g||g.children.length)return;
+  DRAW_COLORS.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='dc'+(i===2?' on':'');
+    d.style.background=c;
+    d.addEventListener('click',()=>{btnColor=c;document.querySelectorAll('#btn-palette .dc').forEach(x=>x.classList.remove('on'));d.classList.add('on');});
+    g.appendChild(d);
+  });
+  btnColor=DRAW_COLORS[2];
+}
+
+function selBtnDesign(d,el){
+  activeBtnDesign=d;
+  document.querySelectorAll('#btn-grid .bp-item').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function activateBtnPlace(){
+  closeSheet();
+  setTimeout(()=>startPlaceMode('btn','BUTTON'),350);
+}
+
+function placeButtonAt(x,y){
+  if(!drawCtx)return;
+  const em=BTN_EMOJIS[activeBtnDesign]||'⚫';
+  const sz=26;
+  drawCtx.font=sz+'px serif';
+  drawCtx.textAlign='center';drawCtx.textBaseline='middle';
+  drawCtx.fillText(em,x,y);
+  placedButtons.push({x,y,em,sz});
+  toast('✓ BUTTON PLACED');
+}
+
+function undoLastBtn(){
+  if(!placedButtons.length){toast('NOTHING TO UNDO');return;}
+  placedButtons.pop();
+  redrawOverlay();
+  toast('BUTTON REMOVED');
+}
+
+/* ══════════════════════════════════════
+   POCKETS TOOL
+══════════════════════════════════════ */
+let activePktDesign='patch';
+let pktColor='#555555';
+let placedPockets=[];
+
+const PKT_SHAPES={
+  patch:(ctx,x,y,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-28,y-20,56,40,5);ctx.fill();ctx.stroke();ctx.restore();},
+  chest:(ctx,x,y,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-22,y-14,44,28,4);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-22,y-2);ctx.lineTo(x+22,y-2);ctx.strokeStyle='rgba(255,255,255,.2)';ctx.stroke();ctx.restore();},
+  cargo:(ctx,x,y,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-28,y-22,56,44,4);ctx.fill();ctx.stroke();ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.roundRect(x-18,y+12,36,8,2);ctx.fill();ctx.restore();},
+  welt:(ctx,x,y,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-30,y-5,60,10,3);ctx.fill();ctx.stroke();ctx.restore();},
+  kangaroo:(ctx,x,y,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-32,y-6);ctx.quadraticCurveTo(x-32,y+22,x-10,y+26);ctx.lineTo(x+10,y+26);ctx.quadraticCurveTo(x+32,y+22,x+32,y-6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();},
+  flap:(ctx,x,y,c)=>{ctx.save();ctx.fillStyle=c;ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(x-26,y-22,52,38,4);ctx.fill();ctx.stroke();ctx.beginPath();ctx.roundRect(x-28,y-28,56,12,3);ctx.fill();ctx.stroke();ctx.restore();}
+};
+
+function buildPktPalette(){
+  const g=document.getElementById('pkt-palette');
+  if(!g||g.children.length)return;
+  ['#555555','#333333','#222222','#8b5e3c','#1a3a8c','#1e6b30','#cc2200','#c8ff00'].forEach((c,i)=>{
+    const d=document.createElement('div');d.className='dc'+(i===0?' on':'');
+    d.style.background=c;
+    d.addEventListener('click',()=>{pktColor=c;document.querySelectorAll('#pkt-palette .dc').forEach(x=>x.classList.remove('on'));d.classList.add('on');});
+    g.appendChild(d);
+  });
+}
+
+function selPktDesign(d,el){
+  activePktDesign=d;
+  document.querySelectorAll('#pkt-grid .bp-item').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function activatePktPlace(){
+  closeSheet();
+  setTimeout(()=>startPlaceMode('pkt','POCKET'),350);
+}
+
+function placePocketAt(x,y){
+  if(!drawCtx)return;
+  const fn=PKT_SHAPES[activePktDesign];
+  if(fn)fn(drawCtx,x,y,pktColor);
+  placedPockets.push({x,y,type:activePktDesign,color:pktColor});
+  toast('✓ POCKET PLACED');
+}
+
+function undoLastPkt(){
+  if(!placedPockets.length){toast('NOTHING TO UNDO');return;}
+  placedPockets.pop();
+  redrawOverlay();
+  toast('POCKET REMOVED');
+}
+
+function redrawOverlay(){
+  if(!drawCtx)return;
+  const dc=document.getElementById('draw-canvas');
+  drawCtx.clearRect(0,0,dc.width,dc.height);
+  placedButtons.forEach(b=>{drawCtx.font=b.sz+'px serif';drawCtx.textAlign='center';drawCtx.textBaseline='middle';drawCtx.fillText(b.em,b.x,b.y);});
+  placedPockets.forEach(p=>{const fn=PKT_SHAPES[p.type];if(fn)fn(drawCtx,p.x,p.y,p.color);});
+}
+
+/* ══════════════════════════════════════
+   STRETCH TOOL
+══════════════════════════════════════ */
+const stretchState={lsl:100,rsl:100,bw:100,bh:100,sh:100,hm:100};
+// Find child meshes by position to stretch specific parts
+function applyStretch(part,val){
+  stretchState[part]=val;
+  document.getElementById('sv-'+part).textContent=val+'%';
+  if(!cGrp)return;
+  const v=val/100;
+  const children=cGrp.children;
+  children.forEach((c,i)=>{
+    if(!c.isMesh&&!c.isGroup)return;
+    const px=c.position.x, py=c.position.y;
+    if(part==='lsl'&&px<-0.3){c.scale.set(v,v,v);}       // left sleeve
+    else if(part==='rsl'&&px>0.3){c.scale.set(v,v,v);}    // right sleeve
+    else if(part==='bw'&&Math.abs(px)<0.25&&py>-0.5){c.scale.x=v;}  // body width
+    else if(part==='bh'&&Math.abs(px)<0.25){c.scale.y=v;}            // body height
+    else if(part==='sh'&&py>0.6){c.scale.x=v;}            // shoulder area
+    else if(part==='hm'&&py<-0.5){c.scale.set(v,1,1);}    // hem/bottom
+  });
+  // Also scale the whole group for body parts
+  if(part==='bw'){cGrp.scale.x=v;}
+  if(part==='bh'){cGrp.scale.y=v;}
+}
+
+function resetStretch(){
+  Object.keys(stretchState).forEach(k=>stretchState[k]=100);
+  document.querySelectorAll('.stretch-sl').forEach(s=>s.value=100);
+  ['lsl','rsl','bw','bh','sh','hm'].forEach(k=>document.getElementById('sv-'+k).textContent='100%');
+  if(cGrp){cGrp.scale.set(1,1,1);cGrp.children.forEach(c=>c.scale.set(1,1,1));}
+  toast('STRETCH RESET');
+}
+
+buildSel();
+renderTrending();
+</script>
+</body>
+</html>
